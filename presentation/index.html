@@ -68,7 +68,9 @@
 
   /* ---- 02 motivation ---- */
   .quote { font-size: 96px; line-height: 1.35; font-weight: 700; margin: 40px 0 0; }
-  .quote .hl { color: var(--gold); }
+  .hl, .quote .hl { color: var(--gold); }
+  .legend i.sw-code { background: var(--panel2); }
+  .legend i.sw-q { background: #1f3550; }
   .then { margin-top: 70px; display: flex; align-items: center; gap: 36px; font-size: 44px; color: var(--cream-dk); }
   .then img { width: 190px; image-rendering: auto; }
 
@@ -249,7 +251,7 @@
 <div id="deck">
 
   <!-- 01 封面 -->
-  <section class="slide cover" data-sec="30">
+  <section class="slide cover" data-sec="25">
     <div class="left">
       <div class="logo-ruby">ことだまのたび</div>
       <div class="logo">言霊の旅</div>
@@ -269,9 +271,9 @@
   </section>
 
   <!-- 02 動機 -->
-  <section class="slide" data-sec="40">
+  <section class="slide" data-sec="35">
     <p class="kicker">為什麼做這個</p>
-    <h1>背單字很難撐下去，<br>但<span style="color:var(--gold)">打電動</span>我每天都會打</h1>
+    <h1>背單字很難撐下去，<br>但<span class="hl">打電動</span>我每天都會打</h1>
     <div class="pains">
       <div class="frame pain"><b>背完就忘</b><span>題庫刷過一次，<br>過幾天又想不起來</span></div>
       <div class="frame pain"><b>錯了不知道為什麼</b><span>只知道答案錯，<br>不知道錯在哪裡</span></div>
@@ -282,7 +284,7 @@
   </section>
 
   <!-- 03 影片 -->
-  <section class="slide" data-sec="40" data-video="1">
+  <section class="slide" data-sec="45" data-video="1">
     <p class="kicker">先看成果</p>
     <h1>30 秒認識《言霊の旅》</h1>
     <div class="frame video-wrap"><video src="assets/promo.mp4" poster="assets/promo-poster.jpg" preload="auto" playsinline controls></video></div>
@@ -290,7 +292,7 @@
   </section>
 
   <!-- 04 遊戲系統（影片沒演到的） -->
-  <section class="slide" data-sec="45">
+  <section class="slide" data-sec="40">
     <p class="kicker">影片沒演到的部分</p>
     <h1>讓人想一直玩下去的設計</h1>
     <div class="cards">
@@ -300,11 +302,11 @@
       <div class="frame card"><img class="ico" src="assets/person.svg" alt=""><div><h3>三種職業</h3><p>言靈劍士・古籍學者・音韻旅藝人<br>能力不同，可以隨時切換。</p>
         <div class="heroes"><img src="assets/hero_swordsman.webp" alt=""><img src="assets/hero_scholar.webp" alt=""><img src="assets/hero_bard.webp" alt=""></div></div></div>
     </div>
-    <aside class="notes">影片裡看到的是最基本的「答對就攻擊」，但只有這樣很快就會膩，所以我加了幾個讓人想繼續玩的設計。第一是速答破盾：10 秒內答對才能削弱魔物的護盾，逼自己反應要快。第二是連對 FEVER：連續答對三題，傷害和獎勵都會提升。第三是探索路線：可以選安全小路，或是遇敵比較多、但獎勵乘 1.3 的危險捷徑；走到一半會遇到精英，最後才是首領。第四是三種職業，能力各有不同，可以隨時切換。</aside>
+    <aside class="notes">只有「答對就攻擊」很快會膩，所以我加了四個設計。第一，速答破盾：10 秒內答對才能削弱魔物的護盾。第二，連對 FEVER：連對三題，傷害和獎勵都會提升。第三，探索路線：可以走安全小路，或是遇敵較多、獎勵乘 1.3 的危險捷徑，途中有精英、最後是首領。第四，三種職業，能力各有不同，可以隨時切換。</aside>
   </section>
 
   <!-- 05 答錯 -->
-  <section class="slide" data-sec="45">
+  <section class="slide" data-sec="40">
     <p class="kicker">答錯怎麼辦</p>
     <h1>答錯不是失敗，是多學一次</h1>
     <div class="row grow" style="margin-top:48px;">
@@ -324,22 +326,22 @@
   </section>
 
   <!-- 06 規模 -->
-  <section class="slide" data-sec="30">
+  <section class="slide" data-sec="25">
     <p class="kicker">目前的規模</p>
     <h1>從 N4 一路到 N1</h1>
     <div class="tiles">
-      <div class="frame tile"><div class="big">744</div><div class="label">道題目</div></div>
+      <div class="frame tile"><div class="big">948</div><div class="label">道題目</div></div>
       <div class="frame tile"><div class="big">4</div><div class="label">個程度 N4～N1</div></div>
-      <div class="frame tile"><div class="big">6</div><div class="label">種題型</div></div>
-      <div class="frame tile"><div class="big">18</div><div class="label">種魔物</div></div>
+      <div class="frame tile"><div class="big">7</div><div class="label">種題型</div></div>
+      <div class="frame tile"><div class="big">21</div><div class="label">種魔物</div></div>
     </div>
-    <div class="facts"><span>6 個區域</span><span>24 道聽力題</span><span>10 篇長文閱讀</span><span>限時模擬考「試煉神殿」</span></div>
+    <div class="facts"><span>7 個區域</span><span>28 道聽力題</span><span>12 篇長文閱讀</span><span>限時模擬考「試煉神殿」</span></div>
     <p class="footnote" style="margin-top:46px;">免費・免安裝・手機電腦都能玩・<b>可以安裝成 App 離線玩</b></p>
-    <aside class="notes">目前一共有 744 道題目，從日檢 N4 到 N1 四個程度，六種題型，其中包含 24 道聽力題；遊戲裡有六個區域、18 種魔物，還有 10 篇長文閱讀，和計時的模擬考「試煉神殿」。它是網頁遊戲，免費、免安裝，手機電腦都能玩，也可以安裝成 App，沒有網路也能玩。</aside>
+    <aside class="notes">目前有 948 道題目，涵蓋 N4 到 N1、七種題型，其中包含 28 道聽力題；還有七個區域、21 種魔物、12 篇長文閱讀，和限時模擬考「試煉神殿」。免費、免安裝，手機電腦都能玩，也能安裝成 App 離線玩。</aside>
   </section>
 
   <!-- 07 分工 -->
-  <section class="slide" data-sec="45">
+  <section class="slide" data-sec="40">
     <p class="kicker">怎麼做出來的</p>
     <h1>我當企劃，AI 當工程師</h1>
     <div class="roles">
@@ -349,11 +351,11 @@
     </div>
     <div class="flow"><span>我提出需求</span><i>▶</i><span>AI 實作</span><i>▶</i><span>自動測試</span><i>▶</i><span class="hl">朋友試玩・回饋</span><i>▶</i><span>再修改</span></div>
     <div class="stats"><span><b>4</b>天密集衝刺</span><span><b>34</b>次修改合併</span><span><b>7</b>個版本發佈</span></div>
-    <aside class="notes">這個作品我是和 AI 一起做的。我的角色像企劃和驗收者：決定要做什麼、親自試玩、判斷改得好不好。程式主要由 Claude 撰寫，另外請 Gemini 扮演挑剔的玩家找問題，角色和魔物的圖則是用 Codex 生成的。流程是：我提出需求，AI 實作，跑過自動測試，再給朋友試玩、收集回饋，然後再修改。不同 AI 之間靠一份「工作日誌」交接。最後 4 天的密集衝刺裡，一共合併了 34 次修改、發佈了 7 個版本。其中最重要的一環，是朋友的試玩回饋。</aside>
+    <aside class="notes">這個作品是我和 AI 一起做的。我的角色像企劃和驗收者：決定要做什麼、親自試玩、判斷改得好不好。程式主要由 Claude 撰寫，Gemini 扮演挑剔的玩家找問題，角色和魔物的圖用 Codex 生成。流程是：我提需求、AI 實作、跑過自動測試、給朋友試玩，再修改；不同 AI 之間靠一份工作日誌交接。其中最重要的一環，是朋友的試玩回饋。</aside>
   </section>
 
   <!-- 08 試玩回饋 -->
-  <section class="slide" data-sec="50">
+  <section class="slide" data-sec="45">
     <p class="kicker">試玩回饋</p>
     <h1>朋友玩過之後，遊戲改了哪些地方</h1>
     <div class="fb">
@@ -363,11 +365,11 @@
       <div class="frame"><q>表情符號在不同手機長得不一樣</q><span class="to">換成 34 個統一的像素圖示</span></div>
     </div>
     <p class="footnote" style="margin-top:44px;">遊戲裡也放了「回報」按鈕，玩家隨時能回報問題</p>
-    <aside class="notes">朋友試玩之後給了很多回饋，這裡舉四個。第一，他說打首領前只是一直按「前進」，幾乎沒有阻礙。我們用程式模擬了 20 萬次，發現大約 9% 的旅程一場戰鬥都沒有，所以加入了路線選擇和中途的精英怪。第二，他說說明文字太多，還沒看完就想關，所以解說改成先只顯示正解和一句重點。第三，任務、冒險、城鎮太分散，不知道該去哪，所以任務加上「前往」按鈕，畫面上方也會顯示目前目標。第四，表情符號在不同手機長得不一樣，所以全部換成統一的像素圖示。遊戲裡也放了回報按鈕，讓玩家隨時能回報問題。這讓我發現：使用者的感受，常常比我自己想像的更準。</aside>
+    <aside class="notes">朋友試玩後給了很多回饋，這裡舉四個。第一，打首領前只是一直按「前進」。我們模擬了 20 萬次，發現大約 9% 的旅程一場戰鬥都沒有，所以加入路線選擇和中途的精英怪。第二，說明文字太多，所以改成先只顯示正解和一句重點。第三，不知道該去哪，所以任務加上「前往」按鈕，畫面上方顯示目前目標。第四，表情符號在不同手機長得不一樣，所以換成像素圖示。我發現：使用者的感受，常常比我想像的更準。</aside>
   </section>
 
   <!-- 08 挫折 1 -->
-  <section class="slide" data-sec="40">
+  <section class="slide" data-sec="35">
     <p class="kicker">困難 1</p>
     <h1>好玩了，卻學不到東西？</h1>
     <div class="pairs fill">
@@ -379,7 +381,7 @@
   </section>
 
   <!-- 困難 2：存檔安全 -->
-  <section class="slide" data-sec="50">
+  <section class="slide" data-sec="45">
     <p class="kicker">困難 2</p>
     <h1>存檔也能拿來攻擊？</h1>
     <div class="atk">
@@ -403,23 +405,23 @@
       </div>
     </div>
     <p class="learned"><b>學到</b>　從外面進來的資料，一律不能直接相信</p>
-    <aside class="notes">第二個困難跟資安有關。遊戲可以匯入別人給的存檔，但原本程式完全相信存檔內容。結果發現：存檔裡藏一段 HTML，打開存檔清單時就會被執行，這叫 XSS；塞入 __proto__ 這種特殊欄位，會污染整個程式的物件；只要放一個 toString 等於 1，遊戲一啟動就當掉；超大的存檔會讓畫面卡死，瀏覽器空間滿了還會顯示匯入成功。所以我們讓所有存檔先經過 sanitizeSaveData 清理：只接受白名單裡的欄位，數字和清單全部重新驗證；存檔限制在 1 MB 以內；寫入失敗就自動還原，不會顯示假的成功。我學到：任何從外面進來的資料，都不能直接相信。</aside>
+    <aside class="notes">第二個困難跟資安有關。遊戲可以匯入別人給的存檔，但原本程式完全相信存檔內容。結果發現：存檔裡藏一段 HTML 會被執行，這叫 XSS；塞入 __proto__ 會污染整個程式的物件；一個奇怪的欄位就能讓遊戲一啟動就當掉；超大的存檔會讓畫面卡死。所以所有存檔都先經過清理：只接受白名單裡的欄位、數字重新驗證、限制在 1 MB 以內、寫入失敗自動還原。我學到：任何從外面進來的資料，都不能直接相信。</aside>
   </section>
 
   <!-- 困難 3：AI 也會出錯 -->
-  <section class="slide" data-sec="40">
+  <section class="slide" data-sec="35">
     <p class="kicker">困難 3</p>
     <h1>AI 也會出錯</h1>
     <div class="pairs fill">
-      <div class="pair"><div class="frame box bad"><span class="tag">問題</span>題目讀音標錯、格式少寫一半</div><div class="arrow">▶</div><div class="frame box good"><span class="tag">改法</span>寫檢查程式，744 題逐題自動檢查</div></div>
-      <div class="pair"><div class="frame box bad"><span class="tag">問題</span>修好一個地方，別的地方壞掉</div><div class="arrow">▶</div><div class="frame box good"><span class="tag">改法</span>42 項自動測試，每次修改先跑過</div></div>
+      <div class="pair"><div class="frame box bad"><span class="tag">問題</span>題目讀音標錯、格式少寫一半</div><div class="arrow">▶</div><div class="frame box good"><span class="tag">改法</span>寫檢查程式，948 題逐題自動檢查</div></div>
+      <div class="pair"><div class="frame box bad"><span class="tag">問題</span>修好一個地方，別的地方壞掉</div><div class="arrow">▶</div><div class="frame box good"><span class="tag">改法</span>50 項自動測試，每次修改先跑過</div></div>
     </div>
     <p class="learned"><b>學到</b>　用 AI 不是不用檢查，而是要有方法地檢查</p>
-    <aside class="notes">第三個困難是 AI 也會犯錯。AI 產生的題目曾經把讀音標錯，或是格式只寫了一半；修 bug 時也常常修好一個地方、另一個地方又壞掉。所以我們寫了檢查程式，744 題逐題自動檢查；也建立了 42 項自動測試，每次修改都要先全部通過才能放上去。我學到：用 AI 不是不用檢查，而是要有方法地檢查。</aside>
+    <aside class="notes">第三個困難是 AI 也會犯錯。AI 產生的題目曾經把讀音標錯，或是格式只寫了一半；修 bug 時也常常修好一個地方、另一個地方又壞掉。所以我們寫了檢查程式，948 題逐題自動檢查；也建立了 50 項自動測試，每次修改都要先全部通過才能放上去。我學到：用 AI 不是不用檢查，而是要有方法地檢查。</aside>
   </section>
 
   <!-- 困難 4：多個 AI 協作 -->
-  <section class="slide" data-sec="50">
+  <section class="slide" data-sec="45">
     <p class="kicker">困難 4</p>
     <h1>AI 會失憶，還會互相干擾</h1>
     <div class="duo">
@@ -434,16 +436,16 @@
         <span class="tag" style="color:var(--red-lt);">問題</span>
         <p class="say">有個工作階段中途被取消，<br>留下沒提交的修改，還誤刪了 CI 設定檔</p>
         <span class="tag" style="color:var(--green-lt);">改法</span>
-        <div class="mini-flow"><div>送出修改<small>(PR)</small></div><span class="arrow">▶</span><div>42 項<small>自動測試</small></div><span class="arrow">▶</span><div class="ok">✓ 通過<small>才能合併</small></div></div>
+        <div class="mini-flow"><div>送出修改<small>(PR)</small></div><span class="arrow">▶</span><div>50 項<small>自動測試</small></div><span class="arrow">▶</span><div class="ok">✓ 通過<small>才能合併</small></div></div>
         <p class="cap">GitHub Actions 每次自動檢查，沒過就擋下</p>
       </div>
     </div>
     <p class="learned"><b>學到</b>　別靠 AI 的記憶，要靠寫下來的交接和自動檢查</p>
-    <aside class="notes">第四個困難是多個 AI 一起工作時會出狀況。第一，AI 每次開新對話都會失憶，不記得之前做過什麼，所以我們用一份 HANDOFF 工作日誌交接：做完的人先寫下做了什麼、還剩什麼，下一個 AI 讀完再開工。第二，有一次另一個工作階段中途被取消，留下沒提交的修改，還誤刪了 CI 設定檔。所以我們建立了 42 項自動測試，在 Node 裡模擬瀏覽器環境來跑遊戲；GitHub Actions 會在每個 PR 自動檢查，沒通過就不能合併。我學到：不要靠 AI 的記憶，要靠寫下來的交接和自動檢查。</aside>
+    <aside class="notes">第四個困難是多個 AI 一起工作時會出狀況。第一，AI 每次開新對話都會失憶，所以我們用 HANDOFF 工作日誌交接：做完的人寫下做了什麼、還剩什麼，下一個 AI 讀完再開工。第二，有一次工作階段中途被取消，還誤刪了 CI 設定檔。所以我們建立了 50 項自動測試，GitHub Actions 會在每個 PR 自動檢查，沒通過就不能合併。我學到：不要靠 AI 的記憶，要靠寫下來的交接和自動檢查。</aside>
   </section>
 
   <!-- 困難 5：檔案太大 -->
-  <section class="slide" data-sec="40">
+  <section class="slide" data-sec="35">
     <p class="kicker">困難 5</p>
     <h1>檔案太大，AI 記不住</h1>
     <div class="split">
@@ -456,7 +458,7 @@
           <div class="q">區域1</div><div class="q">區域2</div><div class="q">區域3</div><div class="q">區域4</div><div class="q">區域5</div><div class="q">區域6</div>
           <div class="q">N3</div><div class="q">N2</div><div class="q">N1</div><div class="q">聽力</div>
         </div>
-        <div class="legend"><span><i style="background:var(--panel2)"></i>程式 12 個檔案</span><span><i style="background:#1f3550"></i>題庫 10 個檔案</span></div>
+        <div class="legend"><span><i class="sw-code"></i>程式 12 個檔案</span><span><i class="sw-q"></i>題庫 10 個檔案</span></div>
       </div>
     </div>
     <p class="learned" style="margin-top:54px;"><b>學到</b>　把大問題拆小，不只對人有用，對 AI 也是</p>
@@ -464,7 +466,7 @@
   </section>
 
   <!-- 11 學到什麼 -->
-  <section class="slide" data-sec="40">
+  <section class="slide" data-sec="35">
     <p class="kicker">我學到的事</p>
     <h1>四個收穫</h1>
     <ol class="lessons">
@@ -533,11 +535,13 @@
     deck.style.transformOrigin = 'center center';
   }
 
-  function show(n) {
-    idx = Math.max(0, Math.min(slides.length - 1, n));
+  // The last slide is the backup page: only the B key opens it, normal paging stops before it
+  const BACKUP = slides.length - 1;
+  function show(n, allowBackup = false) {
+    idx = Math.max(0, Math.min(allowBackup ? BACKUP : BACKUP - 1, n));
     slides.forEach((s, i) => s.classList.toggle('active', i === idx));
-    hud.textContent = `${idx + 1} / ${slides.length}`;
-    progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    hud.textContent = idx === BACKUP ? '備用頁（按 B 返回）' : `${idx + 1} / ${BACKUP}`;
+    progress.style.width = `${(Math.min(idx + 1, BACKUP) / BACKUP) * 100}%`;
     document.querySelectorAll('video').forEach((v) => {
       if (v.closest('.slide') === slides[idx]) {
         v.currentTime = 0;
@@ -556,25 +560,25 @@
   const editing = (e) => e.target && e.target.isContentEditable;
   document.addEventListener('keydown', (e) => {
     if (editing(e)) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.target.blur(); } return; }
-    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(idx + 1); }
-    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(idx - 1); }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (idx !== BACKUP) show(idx + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(idx === BACKUP ? backFrom : idx - 1); }
     else if (e.key === 'Home') show(0);
-    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'End') show(BACKUP - 1);
     else if (e.key === 'f' || e.key === 'F') {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
     } else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('open');
     else if (e.key === 'e' || e.key === 'E') setEditing(!document.body.classList.contains('editing'));
     else if (e.key === 'b' || e.key === 'B') {
       // Backup page (last slide) and back again
-      const last = slides.length - 1;
-      if (idx !== last) { backFrom = idx; show(last); } else show(backFrom);
+      if (idx !== BACKUP) { backFrom = idx; show(BACKUP, true); } else show(backFrom);
     }
   });
   // Click right two-thirds → next, left third → previous (not on video / editable fields / tools)
   document.addEventListener('click', (e) => {
     if (document.body.classList.contains('editing')) return;
     if (e.target.closest('video, [contenteditable], #notes, #toolbar, #toast')) return;
-    if (e.clientX > window.innerWidth / 3) show(idx + 1); else show(idx - 1);
+    if (idx === BACKUP) show(backFrom);
+    else if (e.clientX > window.innerWidth / 3) show(idx + 1); else show(idx - 1);
   });
 
   // Speaker timer (starts when you leave the cover)
