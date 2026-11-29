@@ -5,7 +5,7 @@
  */
 
 // <precache> 由 tools/gen-sw-precache.js 產生，請勿手動編輯
-const CACHE_VERSION = 'f3b99cd7e99a';
+const CACHE_VERSION = '97746a2e1d2b';
 const PRECACHE = [
   "./",
   "assets/app/icon-180.png",
@@ -52,6 +52,7 @@ const PRECACHE = [
   "assets/monsters/boss_r4_serpent.webp",
   "assets/monsters/boss_r5_chancellor.webp",
   "assets/monsters/boss_r6_overlord.webp",
+  "assets/monsters/boss_r7_astralis.webp",
   "assets/monsters/en_r1_crow.webp",
   "assets/monsters/en_r1_slime.webp",
   "assets/monsters/en_r2_wisp.webp",
@@ -64,6 +65,8 @@ const PRECACHE = [
   "assets/monsters/en_r5_phantom.webp",
   "assets/monsters/en_r6_archon.webp",
   "assets/monsters/en_r6_voidling.webp",
+  "assets/monsters/en_r7_chronicle.webp",
+  "assets/monsters/en_r7_starweaver.webp",
   "assets/portraits/hero_bard.webp",
   "assets/portraits/hero_scholar.webp",
   "assets/portraits/hero_swordsman.webp",

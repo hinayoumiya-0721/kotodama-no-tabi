@@ -985,7 +985,8 @@
   [
     'en_r1_slime', 'en_r1_crow', 'boss_r1_golem', 'en_r2_wisp', 'en_r2_wolf', 'boss_r2_knight',
     'en_r3_tanuki', 'en_r3_puppet', 'boss_r3_kabuki', 'en_r4_harpy', 'en_r4_gargoyle', 'boss_r4_serpent',
-    'en_r5_automaton', 'en_r5_phantom', 'boss_r5_chancellor', 'en_r6_archon', 'en_r6_voidling', 'boss_r6_overlord'
+    'en_r5_automaton', 'en_r5_phantom', 'boss_r5_chancellor', 'en_r6_archon', 'en_r6_voidling', 'boss_r6_overlord',
+    'en_r7_starweaver', 'en_r7_chronicle', 'boss_r7_astralis'
   ].forEach((id) => { PORTRAIT_IMAGES.enemy[id] = `assets/monsters/${id}.webp`; });
   function portraitImageSvg(kind, id, variant) {
     const src = PORTRAIT_IMAGES[kind] && Object.prototype.hasOwnProperty.call(PORTRAIT_IMAGES[kind], id)

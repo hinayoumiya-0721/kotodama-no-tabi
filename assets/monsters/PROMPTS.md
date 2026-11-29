@@ -1,4 +1,4 @@
-# 《言霊の旅》怪物立繪生成提示詞（18 隻）
+# 《言霊の旅》怪物立繪生成提示詞（18 隻＋DLC 3 隻）
 
 目標：讓怪物和 `assets/portraits/` 的 7 張角色頭像有**同樣的畫風與精緻度**。
 做好的圖放進 `assets/monsters/`，檔名照下表，我會用跟角色頭像一樣的方式接進遊戲。
@@ -224,3 +224,30 @@ POST-GAME DLC BOSS. A majestic celestial grand sage of starlight in layered midn
 - 跟角色頭像一樣，用對照表把 `敵人 id → assets/monsters/<id>.webp` 對起來；有圖的用圖，沒圖的維持現在的畫法。
 - 精英怪（「精英・XXX」）沿用一般怪的圖，再加上紅色光暈，所以不用另外畫。
 - 受擊、破防等動畫套在整張圖上，不需要額外的動作差分圖。
+
+### 外傳 區域 7｜星詠みの離宮（雲上星宮・N4–N1 總複習・深靛紫＋金色星光色調）
+
+> 這區的三隻要比 r1–r6 更「神聖、清冷」，不是邪惡感；配色統一用深靛藍／紫＋金色星光，避免螢光色與霓虹漸層。
+
+| 檔名 | 名稱 | 弱點 |
+|---|---|---|
+| `en_r7_starweaver.webp` | 星織りの幻蛾 | 活用・敬語 |
+```
+A graceful celestial moth spirit with large layered wings of deep indigo and violet, the wing patterns are woven like silk tapestry and form tiny constellation diagrams with small gold star points, silver star-dust falling from the wing edges in a few chunky pixel sparkles, fluffy pale lavender body, feathered antennae curling like calligraphy strokes, two delicate thread-like strands trailing from its legs as if weaving, gentle but deceptive half-closed golden eyes, hovering mid-flight pose.
+```
+
+| 檔名 | 名稱 | 弱點 |
+|---|---|---|
+| `en_r7_chronicle.webp` | 星屑の斷簡魔導書 | 句子重組 |
+```
+A floating living grimoire, an old thick book with a dark navy leather cover and tarnished gold corner fittings, a star-chart sigil on the cover, the book is half open and its pages are torn out and orbiting around it in a messy ring, each loose page shows a few scrambled Japanese kana characters, a single glowing golden eye in the center of the open spread, a broken gold clasp chain dangling, small star sparkles between the pages, levitating pose.
+```
+
+| 檔名 | 名稱 | 弱點 |
+|---|---|---|
+| `boss_r7_astralis.webp` | 星詠みの大賢者・アストラリス（首領） | 文法・句型 |
+```
+BOSS. A tall ancient star sage, a serene but overwhelming figure in long flowing deep-purple and midnight-blue robes embroidered with gold constellation lines, a high collar and layered sleeves, long silver-white hair and beard drifting upward as if weightless, face partly shaded with calm glowing gold eyes, holding a tall staff topped with a golden armillary sphere whose rings slowly orbit, a large faint halo of a star map behind the head, a few floating ruby-annotated kanji tablets circling the sage, dignified judging pose rather than aggressive, fills most of the frame.
+```
+
+**r7 額外注意**：三隻都要和 r1–r6 放在一起看不突兀——像素顆粒大小、黑色外框粗細、3 階明暗一致；星光只用少量方塊狀亮點，不要發光模糊（glow / bloom）。
