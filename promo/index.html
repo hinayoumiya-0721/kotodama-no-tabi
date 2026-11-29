@@ -154,7 +154,8 @@ const IMG_SRC = {
   b5: '../assets/monsters/boss_r5_chancellor.webp', b6: '../assets/monsters/boss_r6_overlord.webp',
   b7: '../assets/monsters/boss_r7_astralis.webp',
   sword: '../assets/portraits/hero_swordsman.webp', scholar: '../assets/portraits/hero_scholar.webp',
-  bard: '../assets/portraits/hero_bard.webp', guide: '../assets/portraits/npc_guide.png'
+  bard: '../assets/portraits/hero_bard.webp', guide: '../assets/portraits/npc_guide.png',
+  qr: '../presentation/assets/qr-game.svg'
 };
 const IMG = {}, WHITE = {};
 function loadImages() {
@@ -355,19 +356,38 @@ function measureRuby(segs, size) {
   return w;
 }
 function slash(cx, cy, s, angle, color) {
-  if (s < 0 || s > 0.28) return;
-  const p = easeOut(s / 0.12), fade = 1 - clamp((s - 0.1) / 0.18);
+  if (s < 0 || s > 0.42) return;
+  const p = easeOut(s / 0.1), fade = 1 - clamp((s - 0.12) / 0.3);
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = fade;
-  const len = 900 * p;
-  const g = ctx.createLinearGradient(-450, 0, -450 + len, 0);
-  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, color); g.addColorStop(1, '#ffffff');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(-450, 0); ctx.quadraticCurveTo(-450 + len / 2, -40, -450 + len, 0); ctx.quadraticCurveTo(-450 + len / 2, 14, -450, 0); ctx.fill();
-  ctx.shadowColor = color; ctx.shadowBlur = 40;
-  ctx.fillRect(-450, -3, len, 6);
+  const len = 1100 * p, x0 = -550;
+  // wide crescent blade trail
+  const g = ctx.createLinearGradient(x0, 0, x0 + len, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.6, color); g.addColorStop(1, '#ffffff');
+  ctx.fillStyle = g; ctx.shadowColor = color; ctx.shadowBlur = 50;
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.quadraticCurveTo(x0 + len / 2, -150, x0 + len, 0); ctx.quadraticCurveTo(x0 + len / 2, -60, x0, 0); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.quadraticCurveTo(x0 + len / 2, -110, x0 + len, 0); ctx.quadraticCurveTo(x0 + len / 2, -92, x0, 0); ctx.fill();
   ctx.restore();
+  // impact star + sparks at the contact point
+  const q = clamp((s - 0.04) / 0.35);
+  if (s > 0.04) {
+    ctx.save(); ctx.translate(cx, cy - 40); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 1 - q;
+    const st = 260 * (1 - q * 0.5);
+    ctx.fillStyle = '#ffffff'; ctx.shadowColor = color; ctx.shadowBlur = 40;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + angle, r = i % 2 ? st * 0.18 : st; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = color;
+    for (let i = 0; i < 18; i++) {
+      const a = hash(i + angle * 10) * Math.PI * 2, d = easeOut(q) * (160 + hash(i * 3 + angle) * 260);
+      const sz = 10 * (1 - q) + 2;
+      ctx.fillRect(Math.cos(a) * d - sz / 2, Math.sin(a) * d - sz / 2, sz, sz);
+    }
+    ctx.restore();
+  }
 }
 function dmgNumber(str, x, y, s, color, size = 120) {
   if (s < 0 || s > 0.9) return;
@@ -472,8 +492,14 @@ function sceneBattle(t) {
     let lx = x + w / 2 - measureRuby(full, size) / 2;
     lx = rubyRun(Q.pre, lx, y + 180, size, C.cream);
     const tw = measureRuby([[Q.target[0] + Q.target[1]]], size);
-    rubyRun([[Q.target[0] + Q.target[1], '', C.goldLt]], lx, y + 180, size, C.cream);
-    ctx.fillStyle = C.gold; ctx.fillRect(lx, y + 196, tw, 5);
+    // Target word: marker highlight + thick pulsing underline so the tested word reads instantly
+    const pulse = 0.75 + 0.25 * Math.sin(t * 9);
+    ctx.fillStyle = `rgba(246,196,69,${0.32 * pulse})`; ctx.fillRect(lx - 10, y + 112, tw + 20, 92);
+    rubyRun([[Q.target[0] + Q.target[1], '', '#ffe14d']], lx, y + 180, size, C.cream);
+    ctx.save(); ctx.shadowColor = C.gold; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffd23a'; ctx.fillRect(lx - 6, y + 196, tw + 12, 11);
+    ctx.restore();
+    text('▼', lx + tw / 2, y + 100 - 6 * Math.abs(Math.sin(t * 6)), { font: PIX, size: 34, weight: 400, color: '#ffd23a', glow: 12, glowColor: C.gold });
     rubyRun(Q.post, lx + tw, y + 180, size, C.cream);
     const picked = t >= B_PICK;
     const cursor = Math.min(3, Math.floor(clamp((s - 0.7) / (B_PICK - t0 - 0.9)) * 4)) % 4;
@@ -614,24 +640,36 @@ function sceneEnd(t) {
   embers(t, C.goldLt, 0.7, 0.9);
   ring(W / 2, 380, easeOut(s / 1) * 1300, 22 * (1 - clamp(s)), C.goldLt, 1 - clamp(s));
   // party
-  [['scholar', 270, 0.9], ['bard', 1650, 0.9]].forEach(([k, x, sc], i) => {
+  [].forEach(([k, x, sc], i) => {
     const q = easeOut((s - 0.3 - i * 0.1) / 0.5);
     sprite(k, x + (i ? 1 : -1) * (1 - q) * 200, 1040, 470 * sc, { alpha: q, glow: 20, glowColor: 'rgba(143,212,255,0.5)' });
   });
   const sc = 1.25 - 0.25 * easeOutBack(s / 0.35);
   const [dx, dy] = shakeAt(s, [0], 24, 0.35);
-  titleBlock(W / 2 + dx, 400 + dy, sc * 0.9, t, 1);
+  const CX = 760;
+  titleBlock(CX + dx, 400 + dy, sc * 0.9, t, 1);
   const a = easeOut((s - 0.7) / 0.4);
-  text('免費 ・ 開瀏覽器就能玩', W / 2, 700, { size: 60, weight: 900, color: C.cream, alpha: a, stroke: 10 });
-  text('電腦 ／ 手機皆可 ・ 可安裝離線遊玩', W / 2, 770, { size: 36, weight: 700, color: C.creamDk, alpha: easeOut((s - 0.9) / 0.4) });
+  text('免費 ・ 開瀏覽器就能玩', CX, 700, { size: 60, weight: 900, color: C.cream, alpha: a, stroke: 10 });
+  text('電腦 ／ 手機皆可 ・ 可安裝離線遊玩', CX, 770, { size: 36, weight: 700, color: C.creamDk, alpha: easeOut((s - 0.9) / 0.4) });
+  vignette(0.55);
+  // URL bar (solid, high contrast) + QR code, drawn above the vignette so they stay crisp
   const ua = easeOut((s - 1.2) / 0.4);
   ctx.save(); ctx.globalAlpha = ua;
-  const uw = 980, ux = W / 2 - uw / 2, uy = 820;
-  ctx.fillStyle = 'rgba(5,4,12,0.8)'; ctx.fillRect(ux, uy, uw, 84);
-  ctx.strokeStyle = C.cyan; ctx.lineWidth = 3; ctx.strokeRect(ux, uy, uw, 84);
+  const uw = 1200, ux = CX - uw / 2, uy = 812;
+  ctx.fillStyle = '#05040c'; ctx.fillRect(ux, uy, uw, 96);
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 5; ctx.strokeRect(ux, uy, uw, 96);
   ctx.restore();
-  text('hinayoumiya-0721.github.io/kotodama-no-tabi', W / 2, uy + 56, { size: 38, weight: 700, color: C.cyan, alpha: ua });
-  vignette(0.55);
+  text('hinayoumiya-0721.github.io/kotodama-no-tabi', CX, uy + 64, { size: 44, weight: 900, color: '#ffffff', alpha: ua });
+  if (IMG.qr) {
+    const qa = easeOutBack((s - 1.4) / 0.4), qs = 340, qx = 1570, qy = 520;
+    ctx.save(); ctx.globalAlpha = clamp(qa);
+    ctx.translate(qx, qy); ctx.scale(qa, qa);
+    ctx.fillStyle = C.gold; ctx.fillRect(-qs / 2 - 14, -qs / 2 - 14, qs + 28, qs + 28);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(IMG.qr, -qs / 2, -qs / 2, qs, qs);
+    ctx.restore();
+    text('掃描立即遊玩', qx, qy + qs / 2 + 70, { size: 40, weight: 900, color: '#ffffff', alpha: clamp(qa), stroke: 8 });
+  }
   fill('#ffffff', flashAt(s, [0], 0.4, 1));
   fill('#000', ramp(t, DUR - 0.7, 0.7));
 }
@@ -656,7 +694,10 @@ async function renderAudio() {
   comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
   const master = ac.createGain(); master.gain.value = 0.95;
   master.gain.setValueAtTime(0.95, DUR - 1.2); master.gain.linearRampToValueAtTime(0, DUR - 0.05);
-  comp.connect(master); master.connect(ac.destination);
+  const limiter = ac.createDynamicsCompressor();
+  limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.001; limiter.release.value = 0.08;
+  const outGain = ac.createGain(); outGain.gain.value = 0.92;
+  comp.connect(master); master.connect(limiter); limiter.connect(outGain); outGain.connect(ac.destination);
   // reverb
   const conv = ac.createConvolver();
   const ir = ac.createBuffer(2, SR * 3, SR);
@@ -786,14 +827,42 @@ async function renderAudio() {
   // --- bars 6–9: battle
   boom(bar(6), 0.7);
   groove(6, 9);
-  bell(84, B_PICK, 0.09, 1.2); bell(91, B_PICK + 0.06, 0.07, 1.4); // correct chime
-  HITS.forEach((h, i) => { noise(h - 0.06, 0.12, { type: 'bandpass', f0: 1500, f1: 6000, g: 0.25, out: bus, attack: 0.05 }); kick(h, 1); noise(h, 0.2, { type: 'highpass', f0: 3000, g: 0.35 }); bell(79 + i * 3, h, 0.035, 0.5); });
+  // --- game SFX on their own bus after the compressor, so they cut through the music
+  const sfx = ac.createGain(); sfx.gain.value = 0.6; sfx.connect(master);
+  const sfxVerb = ac.createGain(); sfxVerb.gain.value = 0.25; sfx.connect(sfxVerb); sfxVerb.connect(conv);
+  function blip(t0, f, len, g, type = 'square') {
+    const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+    const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + 0.003); e.gain.exponentialRampToValueAtTime(0.0008, t0 + len);
+    o.connect(e); e.connect(sfx); o.start(t0); o.stop(t0 + len + 0.02);
+  }
+  const uiClick = (t0) => { blip(t0, 1320, 0.05, 0.12); blip(t0 + 0.012, 1980, 0.04, 0.06); };
+  const correct = (t0) => { [1047, 1319, 1568, 2093].forEach((f, i) => blip(t0 + i * 0.055, f, 0.35, 0.11)); };
+  function swish(t0) { noise(t0, 0.14, { type: 'bandpass', f0: 700, f1: 7500, g: 0.55, attack: 0.09, out: sfx, q: 1.2 }); }
+  function hitCrunch(t0, big = 1) {
+    noise(t0, 0.22 * big, { type: 'lowpass', f0: 5000, f1: 250, g: 0.75, out: sfx });
+    const o = ac.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.12);
+    const e = ac.createGain(); e.gain.setValueAtTime(0.35, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    o.connect(lp); lp.connect(e); e.connect(sfx); o.start(t0); o.stop(t0 + 0.18);
+    [1, 2.31, 3.87].forEach((r, i) => blip(t0, 620 * r, 0.25, 0.06 / (i + 1), 'triangle')); // metallic clang
+  }
+  function shatter(t0) {
+    for (let i = 0; i < 14; i++) noise(t0 + hash(i) * 0.22, 0.06 + hash(i * 3) * 0.1, { type: 'highpass', f0: 4000 + hash(i * 5) * 5000, g: 0.35, out: sfx });
+    for (let i = 0; i < 8; i++) blip(t0 + i * 0.03, 2400 + hash(i * 7) * 2600, 0.5, 0.05, 'sine');
+    hitCrunch(t0, 1.6);
+  }
+  // cursor moves while choosing, then the "correct" jingle
+  const qDur = B_PICK - bar(6) - 0.9;
+  for (let k = 0; k < 4; k++) uiClick(bar(6) + 0.7 + k * qDur / 4);
+  uiClick(B_PICK - 0.02); correct(B_PICK);
+  HITS.forEach((h, i) => { swish(h - 0.1); kick(h, 1); hitCrunch(h, i === 3 ? 1.4 : 1); });
   // break
-  boom(BREAK, 1); braam(BREAK, 53, 1.8, 0.09);
+  boom(BREAK, 1); braam(BREAK, 53, 1.8, 0.09); swish(BREAK - 0.1); shatter(BREAK);
   for (let i = 0; i < 6; i++) bell(96 - i * 2, BREAK + i * 0.04, 0.05, 0.8);
   for (let b = 8; b < 9; b++) { const t0 = bar(b); for (let i = 0; i < 16; i++) saw(PROG[2][0] - 12, t0 + i * S16, S16 * 0.9, { g: 0.04, cutoff: 900, attack: 0.003, release: 0.05, det: [-6, 6] }); kick(t0 + 2 * BEAT, 0.8); snare(t0 + 2 * BEAT, 0.5); for (let i = 0; i < 4; i++) snare(t0 + 3 * BEAT + i * BEAT / 4, 0.25 + i * 0.08); }
   // kill
-  boom(KILL, 1); braam(KILL, 50, 2.2, 0.08);
+  boom(KILL, 1); braam(KILL, 50, 2.2, 0.08); hitCrunch(KILL, 1.5);
+  noise(KILL + 0.05, 1.1, { type: 'bandpass', f0: 6000, f1: 300, g: 0.3, out: sfx, q: 0.8 }); // boss dissolving
   groove(9, 10, { hats: false, arp: false });
 
   // --- bars 10–11: features (each card on 2 beats)
