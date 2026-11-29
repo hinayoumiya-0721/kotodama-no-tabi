@@ -140,7 +140,7 @@ CHANGELOG.md          更新日誌
 
 ## 更新日誌
 
-各版本的變更請見 [CHANGELOG.md](CHANGELOG.md)，最新版本為 **v2.0.0**。
+各版本的變更請見 [CHANGELOG.md](CHANGELOG.md)，最新版本為 **v2.1.0**。
 
 ## 製作
 
