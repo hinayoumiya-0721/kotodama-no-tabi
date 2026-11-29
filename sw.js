@@ -5,7 +5,7 @@
  */
 
 // <precache> 由 tools/gen-sw-precache.js 產生，請勿手動編輯
-const CACHE_VERSION = 'd3546669414e';
+const CACHE_VERSION = 'dac2e60d2452';
 const PRECACHE = [
   "./",
   "assets/app/icon-180.png",
