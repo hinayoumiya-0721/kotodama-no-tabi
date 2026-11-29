@@ -187,9 +187,14 @@
     const boss = getRegionBoss(region.id);
     const normals = getRegionNormalEnemies(region.id);
 
+    const prevBoss = region.prevRegionId ? getRegionBoss(region.prevRegionId) : null;
+    const lockReason = region.unlockLevel
+      ? `需達 Lv.${region.unlockLevel}${prevBoss ? ` 或擊敗「${escapeHtml(prevBoss.name)}」` : ' 或擊敗前一區域 Boss'}`
+      : (prevBoss ? `擊敗「${escapeHtml(prevBoss.name)}」後解鎖` : '完成前置試煉後解鎖');
+    const dlcBadge = region.isDlc ? ' <span class="badge badge-dlc">✦ DLC</span>' : '';
     const unlockHint = unlocked
-      ? (defeated ? '<span class="badge badge-emerald">✔ Boss 已討伐</span>' : '<span class="badge badge-cyan">已解鎖</span>')
-      : `<span class="badge badge-crimson">🔒 需達 Lv.${region.unlockLevel || '?'} 或擊敗前一區域 Boss</span>`;
+      ? (defeated ? `<span class="badge badge-emerald">✔ Boss 已討伐</span>${dlcBadge}` : `<span class="badge badge-cyan">已解鎖</span>${dlcBadge}`)
+      : `<span class="badge badge-crimson">🔒 ${lockReason}</span>${dlcBadge}`;
 
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">

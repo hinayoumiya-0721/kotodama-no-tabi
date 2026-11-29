@@ -1,4 +1,4 @@
-/* 《言霊の旅》聽力題庫（24 題）— 由 data.js 組裝成 GAME_DATA.QUESTIONS，順序見 QUESTION_PART_ORDER */
+/* 《言霊の旅》聽力題庫（28 題）— 由 data.js 組裝成 GAME_DATA.QUESTIONS，順序見 QUESTION_PART_ORDER */
 (window.KOTODAMA_QUESTION_PARTS = window.KOTODAMA_QUESTION_PARTS || {})['listening'] = [
     {
       "id": "q_lis_r1_01",
@@ -575,5 +575,101 @@
       "wrongReason": "說話者並沒有要求延期，截止日也確實很近。",
       "explanation": "「〜とはいえ」：雖說〜；「〜てまで…べきではない」：不該做到〜的地步。意思是雖然截止日將近，也不該犧牲品質趕工。",
       "hint": "「〜てまで」表示做過頭了。"
+    },
+    {
+      "id": "q_lis_r7_01",
+      "regionId": "r7",
+      "jlpt": "N2",
+      "difficulty": 3,
+      "type": "listening",
+      "typeLabel": "聽力",
+      "promptZh": "觀測會在哪裡舉行？",
+      "promptJp": "<ruby>今夜<rt>こんや</rt></ruby>は<ruby>新月<rt>しんげつ</rt></ruby>なので、<ruby>普段<rt>ふだん</rt></ruby>より<ruby>星<rt>ほし</rt></ruby>がよく<ruby>見<rt>み</rt></ruby>えるはずです。<ruby>観測会<rt>かんそくかい</rt></ruby>は<ruby>九時<rt>くじ</rt></ruby>から<ruby>屋上<rt>おくじょう</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>います。",
+      "fullRubyJp": "<ruby>今夜<rt>こんや</rt></ruby>は<ruby>新月<rt>しんげつ</rt></ruby>なので、<ruby>普段<rt>ふだん</rt></ruby>より<ruby>星<rt>ほし</rt></ruby>がよく<ruby>見<rt>み</rt></ruby>えるはずです。<ruby>観測会<rt>かんそくかい</rt></ruby>は<ruby>九時<rt>くじ</rt></ruby>から<ruby>屋上<rt>おくじょう</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>います。",
+      "tts": "今夜は新月なので、普段より星がよく見えるはずです。観測会は九時から屋上で行います。",
+      "options": [
+        "<ruby>屋上<rt>おくじょう</rt></ruby>",
+        "<ruby>中庭<rt>なかにわ</rt></ruby>",
+        "<ruby>図書室<rt>としょしつ</rt></ruby>",
+        "<ruby>塔<rt>とう</rt></ruby>の<ruby>入口<rt>いりぐち</rt></ruby>"
+      ],
+      "answerIndex": 0,
+      "kanaReading": "おくじょう",
+      "correctDisplay": "屋上",
+      "wrongReason": "其他地點在廣播中都沒有出現。",
+      "explanation": "「屋上で行います」：在屋頂舉行。新月的夜晚沒有月光，所以星星看得比平常清楚。",
+      "hint": "抓「〜で行います」前面的地點。"
+    },
+    {
+      "id": "q_lis_r7_02",
+      "regionId": "r7",
+      "jlpt": "N2",
+      "difficulty": 3,
+      "type": "listening",
+      "typeLabel": "聽力",
+      "promptZh": "星圖展覽現在會展到什麼時候？",
+      "promptJp": "<ruby>星図<rt>せいず</rt></ruby>の<ruby>展示<rt>てんじ</rt></ruby>は<ruby>今月末<rt>こんげつまつ</rt></ruby>までの<ruby>予定<rt>よてい</rt></ruby>でしたが、<ruby>好評<rt>こうひょう</rt></ruby>につき<ruby>来月<rt>らいげつ</rt></ruby><ruby>半<rt>なか</rt></ruby>ばまで<ruby>延長<rt>えんちょう</rt></ruby>されることになりました。",
+      "fullRubyJp": "<ruby>星図<rt>せいず</rt></ruby>の<ruby>展示<rt>てんじ</rt></ruby>は<ruby>今月末<rt>こんげつまつ</rt></ruby>までの<ruby>予定<rt>よてい</rt></ruby>でしたが、<ruby>好評<rt>こうひょう</rt></ruby>につき<ruby>来月<rt>らいげつ</rt></ruby><ruby>半<rt>なか</rt></ruby>ばまで<ruby>延長<rt>えんちょう</rt></ruby>されることになりました。",
+      "tts": "星図の展示は今月末までの予定でしたが、好評につき来月半ばまで延長されることになりました。",
+      "options": [
+        "<ruby>今月末<rt>こんげつまつ</rt></ruby>まで",
+        "<ruby>来月<rt>らいげつ</rt></ruby><ruby>半<rt>なか</rt></ruby>ばまで",
+        "<ruby>来月末<rt>らいげつまつ</rt></ruby>まで",
+        "もう<ruby>終<rt>お</rt></ruby>わった"
+      ],
+      "answerIndex": 1,
+      "kanaReading": "らいげつなかばまで",
+      "correctDisplay": "来月半ばまで",
+      "wrongReason": "「今月末まで」是原本的預定，已經改了。",
+      "explanation": "「好評につき延長」：因為大受好評，延長到下個月中旬。「〜につき」是「由於」。",
+      "hint": "注意「〜予定でしたが」之後的變更。"
+    },
+    {
+      "id": "q_lis_r7_03",
+      "regionId": "r7",
+      "jlpt": "N1",
+      "difficulty": 4,
+      "type": "listening",
+      "typeLabel": "聽力",
+      "promptZh": "依照傳說，星詠之力要怎麼獲得？",
+      "promptJp": "<ruby>伝承<rt>でんしょう</rt></ruby>によれば、<ruby>星詠<rt>ほしよ</rt></ruby>みの<ruby>力<rt>ちから</rt></ruby>は<ruby>血筋<rt>ちすじ</rt></ruby>ではなく、<ruby>修行<rt>しゅぎょう</rt></ruby>によってのみ<ruby>得<rt>え</rt></ruby>られるものだという。",
+      "fullRubyJp": "<ruby>伝承<rt>でんしょう</rt></ruby>によれば、<ruby>星詠<rt>ほしよ</rt></ruby>みの<ruby>力<rt>ちから</rt></ruby>は<ruby>血筋<rt>ちすじ</rt></ruby>ではなく、<ruby>修行<rt>しゅぎょう</rt></ruby>によってのみ<ruby>得<rt>え</rt></ruby>られるものだという。",
+      "tts": "伝承によれば、星詠みの力は血筋ではなく、修行によってのみ得られるものだという。",
+      "options": [
+        "<ruby>血筋<rt>ちすじ</rt></ruby>で<ruby>受<rt>う</rt></ruby>け<ruby>継<rt>つ</rt></ruby>ぐ",
+        "<ruby>修行<rt>しゅぎょう</rt></ruby>によって<ruby>得<rt>え</rt></ruby>る",
+        "<ruby>満月<rt>まんげつ</rt></ruby>の<ruby>夜<rt>よる</rt></ruby>に<ruby>授<rt>さず</rt></ruby>かる",
+        "<ruby>女王<rt>じょおう</rt></ruby>から<ruby>与<rt>あた</rt></ruby>えられる"
+      ],
+      "answerIndex": 1,
+      "kanaReading": "しゅぎょうによってえる",
+      "correctDisplay": "修行によって得る",
+      "wrongReason": "「血筋」是被否定的那一邊。",
+      "explanation": "「AではなくB」：不是靠血統，而是只能透過修行獲得。「〜によってのみ」是「只有透過…」。",
+      "hint": "「ではなく」後面才是答案。"
+    },
+    {
+      "id": "q_lis_r7_04",
+      "regionId": "r7",
+      "jlpt": "N1",
+      "difficulty": 4,
+      "type": "listening",
+      "typeLabel": "聽力",
+      "promptZh": "那顆彗星最快什麼時候會再接近地球？",
+      "promptJp": "<ruby>観測<rt>かんそく</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>を<ruby>踏<rt>ふ</rt></ruby>まえると、あの<ruby>彗星<rt>すいせい</rt></ruby>が<ruby>再<rt>ふたた</rt></ruby>び<ruby>地球<rt>ちきゅう</rt></ruby>に<ruby>近<rt>ちか</rt></ruby>づくのは、<ruby>早<rt>はや</rt></ruby>くとも<ruby>七十年後<rt>ななじゅうねんご</rt></ruby>になる<ruby>見込<rt>みこ</rt></ruby>みだ。",
+      "fullRubyJp": "<ruby>観測<rt>かんそく</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>を<ruby>踏<rt>ふ</rt></ruby>まえると、あの<ruby>彗星<rt>すいせい</rt></ruby>が<ruby>再<rt>ふたた</rt></ruby>び<ruby>地球<rt>ちきゅう</rt></ruby>に<ruby>近<rt>ちか</rt></ruby>づくのは、<ruby>早<rt>はや</rt></ruby>くとも<ruby>七十年後<rt>ななじゅうねんご</rt></ruby>になる<ruby>見込<rt>みこ</rt></ruby>みだ。",
+      "tts": "観測の結果を踏まえると、あの彗星が再び地球に近づくのは、早くとも七十年後になる見込みだ。",
+      "options": [
+        "<ruby>七年後<rt>ななねんご</rt></ruby>",
+        "<ruby>十七年後<rt>じゅうななねんご</rt></ruby>",
+        "<ruby>七十年後<rt>ななじゅうねんご</rt></ruby>",
+        "<ruby>七十年<rt>ななじゅうねん</rt></ruby><ruby>以内<rt>いない</rt></ruby>"
+      ],
+      "answerIndex": 2,
+      "kanaReading": "ななじゅうねんご",
+      "correctDisplay": "七十年後",
+      "wrongReason": "「七十年以内」意思相反，是七十年之內。",
+      "explanation": "「早くとも七十年後」：最快也要七十年後。「早くとも」是「最早也…」。",
+      "hint": "「早くとも」＝最快也要。"
     }
   ];

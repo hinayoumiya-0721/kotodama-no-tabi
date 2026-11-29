@@ -52,7 +52,7 @@ function loadGame() {
   // audio.js / svg_art.js need browser APIs and are left out; game code guards their absence.
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script src="([^"]+\.js)"><\/script>/g)].map((m) => m[1]);
-  const files = scripts.filter((f) => f.startsWith('data/questions/') || f === 'data.js' || f.startsWith('js/'));
+  const files = scripts.filter((f) => f.startsWith('data/questions/') || f === 'data.js' || f === 'dlc_data.js' || f.startsWith('js/'));
   if (!files.some((f) => f.startsWith('data/questions/'))) throw new Error('no question bank scripts found in index.html');
   if (!files.includes('js/main.js')) throw new Error('game modules (js/*.js) not found in index.html');
   for (const file of files) {
@@ -618,7 +618,7 @@ test('question bank passes tools/validate-questions.js (ids, options, answerInde
 test('listening questions: present per region, drillable, transcript fallback without a Japanese voice', () => {
   const qs = ctx.GAME_DATA.QUESTIONS.filter((q) => q.type === 'listening');
   assert.ok(qs.length >= 24, 'at least 24 listening questions');
-  ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].forEach((r) => assert.ok(qs.some((q) => q.regionId === r), `listening in ${r}`));
+  ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'].forEach((r) => assert.ok(qs.some((q) => q.regionId === r), `listening in ${r}`));
   qs.forEach((q) => assert.ok(/[぀-ヿ]/.test(q.tts), `${q.id} has Japanese tts`));
   const pool = Game.buildDrillPool({ jlpt: 'all', type: 'listening', source: 'all' });
   assert.strictEqual(pool.length, qs.length);
@@ -632,7 +632,7 @@ test('PWA: sw.js precache list matches the game files (run tools/gen-sw-precache
   const listed = JSON.parse(m[1]);
   const expected = buildPrecache().files;
   assert.deepStrictEqual(listed, expected);
-  ['./', 'index.html', 'js/core.js', 'js/main.js', 'data.js', 'manifest.webmanifest', 'assets/app/icon-192.png', 'data/questions/r1.js']
+  ['./', 'index.html', 'js/core.js', 'js/main.js', 'data.js', 'dlc_data.js', 'manifest.webmanifest', 'assets/app/icon-192.png', 'data/questions/r1.js', 'data/questions/dlc-n4.js', 'data/questions/dlc-n1.js']
     .forEach((f) => assert.ok(listed.includes(f), `${f} is precached`));
   assert.ok(!listed.some((f) => /^(tests|tools)\/|\.md$|_source|preview\.html$/.test(f)), 'no dev-only files');
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
@@ -722,6 +722,71 @@ test('showToast caps simultaneous visible toasts at 2', () => {
     assert.strictEqual(container.children[0].textContent, 't2');
     assert.strictEqual(container.children[1].textContent, 't3');
   });
+});
+
+console.log('\nDLC r7 & question expansion');
+
+// First DLC batch: +50 per JLPT level (40 of them in r7). Raise these floors as later batches land.
+test('DLC question expansion adds +50 questions per JLPT level (total >= 944)', () => {
+  const counts = { N4: 0, N3: 0, N2: 0, N1: 0 };
+  ctx.GAME_DATA.QUESTIONS.forEach((q) => { if (counts[q.jlpt] !== undefined) counts[q.jlpt] += 1; });
+  assert.ok(ctx.GAME_DATA.QUESTIONS.length >= 944, `expected >= 944 questions, got ${ctx.GAME_DATA.QUESTIONS.length}`);
+  assert.ok(counts.N4 >= 146, `N4 count ${counts.N4} < 146`);
+  assert.ok(counts.N3 >= 302, `N3 count ${counts.N3} < 302`);
+  assert.ok(counts.N2 >= 282, `N2 count ${counts.N2} < 282`);
+  assert.ok(counts.N1 >= 214, `N1 count ${counts.N1} < 214`);
+  const r7Count = ctx.GAME_DATA.QUESTIONS.filter((q) => q.regionId === 'r7').length;
+  assert.ok(r7Count >= 40, `r7 dedicated questions ${r7Count} < 40`);
+  const dlcIds = ctx.GAME_DATA.QUESTIONS.filter((q) => /^q_dlc_/.test(q.id));
+  assert.strictEqual(dlcIds.length, 200, 'all DLC question parts were appended by dlc_data.js');
+});
+
+test('DLC region r7 (星詠みの離宮) unlocks strictly after defeating r6 Boss (or override)', () => {
+  const r7 = ctx.GAME_DATA.REGIONS.find((r) => r.id === 'r7');
+  assert.ok(r7 && r7.isDlc === true, 'r7 DLC region exists');
+  assert.ok(Game.getEnemyById('boss_r7_astralis'), 'r7 boss exists');
+  assert.ok(Game.getEnemyById('en_r7_starweaver'), 'r7 starweaver exists');
+  assert.ok(Game.getEnemyById('en_r7_chronicle'), 'r7 chronicle exists');
+  assert.ok(Game.getItemById('wp_starlight_quill'), 'r7 weapon exists');
+  assert.ok(Game.getItemById('ar_astral_robe'), 'r7 armor exists');
+  assert.ok(Game.getItemById('ac_celestial_astrolabe'), 'r7 accessory exists');
+
+  const st = Game.getState();
+  st.progress.unlockedAllOverride = false;
+  st.progress.defeatedBosses = [];
+  st.player.level = 30;
+  assert.strictEqual(Game.isRegionUnlocked('r7'), false, 'r7 stays locked even at Lv.30 until r6 boss beaten');
+  const rd1 = ctx.GAME_DATA.READING_DUNGEONS.find((d) => d.id === 'rd_dlc_1');
+  const rd2 = ctx.GAME_DATA.READING_DUNGEONS.find((d) => d.id === 'rd_dlc_2');
+  assert.ok(rd1 && rd2, 'both DLC reading dungeons exist');
+  assert.strictEqual(Game.isReadingUnlocked(rd1), false);
+
+  st.progress.defeatedBosses = ['r6'];
+  assert.strictEqual(Game.isRegionUnlocked('r7'), true, 'r7 unlocks once r6 boss defeated');
+  assert.strictEqual(Game.isReadingUnlocked(rd1), true);
+  assert.strictEqual(Game.isReadingUnlocked(rd2), true);
+
+  // Restore clean state
+  st.progress.defeatedBosses = [];
+  st.player.level = 1;
+});
+
+test('DLC region r7 and DLC titles pass sanitizeSaveData whitelist', () => {
+  const s = sanitize({
+    player: {
+      name: 'Star',
+      unlockedTitles: ['初醒的旅人', '星詠みの継承者', '蒼穹の言霊師', '星海閱覽者'],
+      activeTitle: '星詠みの継承者',
+      equipment: { weapon: 'wp_starlight_quill', armor: 'ar_astral_robe', accessory: 'ac_celestial_astrolabe' }
+    },
+    progress: { currentRegionId: 'r7', defeatedBosses: ['r6', 'r7'], defeatedElites: ['r7'], regionExplore: { r7: 85 } }
+  });
+  assert.strictEqual(s.progress.currentRegionId, 'r7');
+  same(s.progress.defeatedBosses, ['r6', 'r7']);
+  same(s.progress.defeatedElites, ['r7']);
+  assert.strictEqual(s.progress.regionExplore.r7, 85);
+  assert.strictEqual(s.player.activeTitle, '星詠みの継承者');
+  assert.strictEqual(s.player.equipment.weapon, 'wp_starlight_quill');
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

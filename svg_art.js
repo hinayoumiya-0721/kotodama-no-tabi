@@ -2911,6 +2911,165 @@
     return wrapEnemySvg('en_r6_voidling', isBoss, pose, defs, body, { bg1: '#581c87', primary: '#ff3b5c', secondary: '#c084fc', kanji: '蝕' });
   }
 
+  function enR7Starweaver(isBoss, pose) {
+    var gWing = uid('sw_wg');
+    var gGold = uid('sw_gd');
+    var defs =
+      '<linearGradient id="' + gWing + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#c084fc"/>' +
+        '<stop offset="52%" stop-color="#4c1d95"/>' +
+        '<stop offset="100%" stop-color="#0f0728"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + gGold + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#d4af37"/><stop offset="100%" stop-color="#7c5a12"/>' +
+      '</linearGradient>';
+    var body =
+      '<g class="svg-float" ' + ORIGIN_CENTER + '>' +
+        // Wide Celestial Moth Wings speckled with star runes
+        '<path d="M156,148 C108,76 34,62 24,126 C20,164 62,190 112,184 L80,248 C118,244 144,218 156,192 Z" fill="url(#' + gWing + ')" stroke="url(#' + gGold + ')" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M164,148 C212,76 286,62 296,126 C300,164 258,190 208,184 L240,248 C202,244 176,218 164,192 Z" fill="url(#' + gWing + ')" stroke="url(#' + gGold + ')" stroke-width="2" stroke-linejoin="round"/>' +
+        // Glowing wing eyespots (crescent & star)
+        '<circle cx="78" cy="128" r="18" fill="#1e1042" stroke="#fef08a" stroke-width="2"/>' +
+        '<circle cx="78" cy="128" r="8" fill="#38e8ff" filter="url(#__GLOW__)"/>' +
+        '<circle cx="242" cy="128" r="18" fill="#1e1042" stroke="#fef08a" stroke-width="2"/>' +
+        '<circle cx="242" cy="128" r="8" fill="#38e8ff" filter="url(#__GLOW__)"/>' +
+        // Plumed antennae & velvet astral body
+        '<path d="M152,118 C134,88 116,74 102,78 M168,118 C186,88 204,74 218,78" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<ellipse cx="160" cy="168" rx="22" ry="52" fill="#1e1b4b" stroke="url(#' + gGold + ')" stroke-width="2"/>' +
+        '<circle cx="160" cy="126" r="18" fill="#312e81" stroke="#fef08a" stroke-width="1.8"/>' +
+        '<circle cx="152" cy="124" r="4" fill="#fde047" filter="url(#__GLOW__)"/>' +
+        '<circle cx="168" cy="124" r="4" fill="#fde047" filter="url(#__GLOW__)"/>' +
+        sparkle(52, 92, 6, '#fef08a', 0.9) +
+        sparkle(268, 92, 6, '#7dd3fc', 0.9) +
+      '</g>' +
+      shatteredKanji([[46, 224, '星', -14, '#fde047', 14], [274, 224, '織', 14, '#c084fc', 14]], '__GLOW__');
+    return wrapEnemySvg('en_r7_starweaver', isBoss, pose, defs, body, { bg1: '#2e1065', primary: '#c084fc', secondary: '#fde047', kanji: '星' });
+  }
+
+  function enR7Chronicle(isBoss, pose) {
+    var gCover = uid('ch_cv');
+    var gGold = uid('ch_gd');
+    var defs =
+      '<linearGradient id="' + gCover + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#312e81"/>' +
+        '<stop offset="55%" stop-color="#1e1042"/>' +
+        '<stop offset="100%" stop-color="#090418"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + gGold + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#7c5a12"/>' +
+      '</linearGradient>';
+    var body =
+      '<g class="svg-float" ' + ORIGIN_CENTER + '>' +
+        // Orbiting floating torn starlit pages
+        '<rect x="34" y="88" width="44" height="58" rx="3" transform="rotate(-18 56 117)" fill="#f4ecd0" stroke="#a78bfa" stroke-width="1.8"/>' +
+        '<rect x="242" y="92" width="44" height="58" rx="3" transform="rotate(16 264 121)" fill="#f4ecd0" stroke="#38e8ff" stroke-width="1.8"/>' +
+        // Open Ancient Celestial Grimoire
+        '<path d="M160,96 Q116,74 72,94 L72,226 Q116,206 160,228 Z" fill="url(#' + gCover + ')" stroke="url(#' + gGold + ')" stroke-width="2.4"/>' +
+        '<path d="M160,96 Q204,74 248,94 L248,226 Q204,206 160,228 Z" fill="url(#' + gCover + ')" stroke="url(#' + gGold + ')" stroke-width="2.4"/>' +
+        '<path d="M156,104 Q118,86 82,102 L82,216 Q118,200 156,218 Z" fill="#f8f1dc" stroke="#c9bf9c" stroke-width="1.2"/>' +
+        '<path d="M164,104 Q202,86 238,102 L238,216 Q202,200 164,218 Z" fill="#f8f1dc" stroke="#c9bf9c" stroke-width="1.2"/>' +
+        // Floating Glowing Astrolabe Eye above open spine
+        '<circle cx="160" cy="158" r="30" fill="#0f0728" stroke="url(#' + gGold + ')" stroke-width="2.4" filter="url(#__GLOW__)"/>' +
+        '<ellipse cx="160" cy="158" rx="20" ry="12" fill="#38e8ff"/>' +
+        '<circle cx="160" cy="158" r="7" fill="#090418"/>' +
+        '<circle cx="157" cy="155" r="2.6" fill="#ffffff"/>' +
+        '<text x="116" y="162" text-anchor="middle" font-size="18" font-weight="700" font-family="' + FONT_SERIF + '" fill="#4c1d95">序</text>' +
+        '<text x="204" y="162" text-anchor="middle" font-size="18" font-weight="700" font-family="' + FONT_SERIF + '" fill="#0369a1">文</text>' +
+      '</g>' +
+      shatteredKanji([[48, 228, '典', -12, '#38e8ff', 14], [272, 228, '章', 12, '#fde047', 14]], '__GLOW__');
+    return wrapEnemySvg('en_r7_chronicle', isBoss, pose, defs, body, { bg1: '#1e1b4b', primary: '#38e8ff', secondary: '#a78bfa', kanji: '典' });
+  }
+
+  function bossR7Astralis(pose) {
+    var gHalo = uid('as_hl');
+    return renderAnimeCharacter({
+      mood: enemyPoseToAnimeMood(pose),
+      bossMenace: false,
+      disableMoodOverlay: true,
+      bodyOpacity: pose === 'defeat' ? 0.56 : 1,
+      viewBox: '0 0 320 320',
+      svgClass: 'svg-art svg-enemy enemy-boss_r7_astralis enemy-pose-' + pose + ' is-boss',
+      dataAttrs: 'data-enemy="boss_r7_astralis" data-pose="' + esc(pose) + '"',
+      skinLight: '#fff7ed',
+      skinMid: '#f7dec8',
+      skinShadow: '#c7a494',
+      skinLine: '#312042',
+      hairTop: '#f5f3ff',
+      hairMid: '#c4b5fd',
+      hairBot: '#4c1d95',
+      hairShadow: '#2e1065',
+      hairLine: '#150830',
+      hairHiColor: '#ffffff',
+      irisTopL: '#312e81',
+      irisMidL: '#818cf8',
+      irisBotL: '#fef08a',
+      irisGlowL: '#fde047',
+      irisTopR: '#312e81',
+      irisMidR: '#38bdf8',
+      irisBotR: '#fef08a',
+      irisGlowR: '#fde047',
+      cloth1Top: '#2e1065',
+      cloth1Bot: '#090418',
+      cloth2Top: '#d4af37',
+      cloth2Bot: '#7c5a12',
+      auraColor: '#a78bfa',
+      auraColor2: '#fde047',
+      accentColor: '#38e8ff',
+      backHairStyle: 'sacredFlowing',
+      frontHairStyle: 'sacredFlowing',
+      extraDefs: function () {
+        return (
+          '<radialGradient id="' + gHalo + '" cx="50%" cy="46%" r="52%">' +
+            '<stop offset="0%" stop-color="#312e81" stop-opacity="0.88"/>' +
+            '<stop offset="56%" stop-color="#7c3aed" stop-opacity="0.42"/>' +
+            '<stop offset="82%" stop-color="#fde047" stop-opacity="0.22"/>' +
+            '<stop offset="100%" stop-color="#050816" stop-opacity="0"/>' +
+          '</radialGradient>'
+        );
+      },
+      backdropFn: function (ctx) {
+        return (
+          '<circle cx="160" cy="144" r="128" fill="url(#' + gHalo + ')" class="svg-aura" ' + ORIGIN_CENTER + '/>' +
+          magicCircle(160, 146, 134, {
+            primary: '#fde047',
+            secondary: '#c084fc',
+            kanji: '星',
+            kanjiSize: 108,
+            kanjiOpacity: 0.2,
+            opacity: pose === 'defeat' ? 0.3 : 0.96,
+            runes: ['星', '詠', '蒼', '穹', '言', '霊', '真', '理']
+          }) +
+          shatteredKanji([[42, 82, '星', -16, '#fde047', 17], [278, 82, '詠', 16, '#c084fc', 17], [38, 224, '真', 12, '#38e8ff', 15], [282, 224, '言', -12, '#fde047', 15]], ctx.fGlow)
+        );
+      },
+      backPropsFn: function (ctx) {
+        return (
+          '<g opacity="0.92">' +
+            '<ellipse cx="160" cy="138" rx="112" ry="34" transform="rotate(-18 160 138)" fill="none" stroke="url(#' + ctx.gGold + ')" stroke-width="2.2" stroke-dasharray="18 8"/>' +
+            '<ellipse cx="160" cy="138" rx="112" ry="34" transform="rotate(18 160 138)" fill="none" stroke="#38e8ff" stroke-width="1.6" stroke-dasharray="10 6"/>' +
+          '</g>'
+        );
+      },
+      outfitFn: function (ctx) {
+        return (
+          '<g>' +
+            '<path d="M90,236 L160,214 L230,236 L252,320 L68,320 Z" fill="url(#' + ctx.gCloth1 + ')" stroke="url(#' + ctx.gGold + ')" stroke-width="2.2"/>' +
+            '<path d="M134,218 L160,276 L186,218" fill="none" stroke="url(#' + ctx.gGold + ')" stroke-width="2.6"/>' +
+            '<polygon points="' + polygonStar(160, 266, 14, 6, 6) + '" fill="#38e8ff" stroke="#fef08a" stroke-width="1.2" filter="url(#' + ctx.fGlow + ')"/>' +
+          '</g>'
+        );
+      },
+      headgearFn: function (ctx) {
+        return (
+          '<g>' +
+            '<path d="M112,68 Q160,44 208,68 L198,82 Q160,64 122,82 Z" fill="url(#' + ctx.gGold + ')" stroke="#5c430e" stroke-width="1.4"/>' +
+            '<polygon points="' + polygonStar(160, 44, 14, 5.5, 4) + '" fill="#fef08a" stroke="#7c5a12" stroke-width="1" filter="url(#' + ctx.fGlow + ')"/>' +
+          '</g>'
+        );
+      }
+    });
+  }
+
   var ENEMY_BUILDERS = {
     en_r1_slime: enR1Slime,
     en_r1_crow: enR1Crow,
@@ -2929,7 +3088,10 @@
     boss_r5_chancellor: function (isBoss, pose) { return bossR5Chancellor(pose); },
     en_r6_archon: enR6Archon,
     en_r6_voidling: enR6Voidling,
-    boss_r6_overlord: function (isBoss, pose) { return bossR6Overlord(pose); }
+    boss_r6_overlord: function (isBoss, pose) { return bossR6Overlord(pose); },
+    en_r7_starweaver: enR7Starweaver,
+    en_r7_chronicle: enR7Chronicle,
+    boss_r7_astralis: function (isBoss, pose) { return bossR7Astralis(pose); }
   };
 
   function enemyFallback(enemyId, isBoss, pose) {
@@ -3144,7 +3306,8 @@
     { x: 416, y: 312 },
     { x: 562, y: 168 },
     { x: 704, y: 296 },
-    { x: 794, y: 122 }
+    { x: 794, y: 122 },
+    { x: 410, y: 86 }
   ];
 
   function worldMap(regions, unlockedIds, clearedBossIds, currentRegionId) {
@@ -3201,8 +3364,9 @@
       var w1 = 68 + (li % 3) * 12;
       var h1 = 44 + ((li + 1) % 2) * 10;
 
-      // Connecting continental causeway / ridge to next island (except final celestial sanctuary isle)
-      if (li < pts.length - 1 && li < pts.length - 2) {
+      // Connecting continental causeway / ridge for mainland regions r1..r5 (floating r6 sanctuary & r7 DLC float freely)
+      var nextIsFloating = li + 1 < pts.length && (pts[li + 1].region.id === 'r6' || pts[li + 1].region.isDlc);
+      if (li < pts.length - 1 && !p.region.isDlc && p.region.id !== 'r6' && !nextIsFloating) {
         var nx = pts[li + 1].x;
         var ny = pts[li + 1].y;
         landHalos +=
@@ -3315,14 +3479,23 @@
           '</g>'
         : '';
 
+      var isDlcNode = Boolean(reg.isDlc);
+      var dlcRibbon = isDlcNode
+        ? '<g transform="translate(' + nx + ',' + (ny - 34) + ')">' +
+            '<rect x="-24" y="-9" width="48" height="16" rx="8" fill="#3b0764" stroke="#e9d5ff" stroke-width="1.2"/>' +
+            '<text x="0" y="2.5" text-anchor="middle" font-size="8.5" font-weight="700" font-family="' + FONT_SANS + '" fill="#fef08a">✦ DLC</text>' +
+          '</g>'
+        : '';
+
       nodesSvg +=
-        '<g class="' + classes + '" data-region-id="' + esc(rid) + '" tabindex="0" role="button" aria-label="' + esc(nameText + (jlptText ? ' ' + jlptText : '')) + '" style="cursor:' + (isUnl ? 'pointer' : 'not-allowed') + ';">' +
+        '<g class="' + classes + (isDlcNode ? ' is-dlc' : '') + '" data-region-id="' + esc(rid) + '" tabindex="0" role="button" aria-label="' + esc(nameText + (jlptText ? ' ' + jlptText : '')) + '" style="cursor:' + (isUnl ? 'pointer' : 'not-allowed') + ';">' +
           auraRings +
           // Ornate Medallion
-          '<circle cx="' + nx + '" cy="' + ny + '" r="23" fill="' + (isCur ? '#0e2444' : isUnl ? '#121b38' : '#121622') + '" stroke="' + (isCur ? '#38e8ff' : isUnl ? 'url(#' + gGold + ')' : '#475569') + '" stroke-width="' + (isCur ? '2.8' : '2.2') + '"/>' +
-          '<circle cx="' + nx + '" cy="' + ny + '" r="19" fill="none" stroke="' + (isCur ? '#fde047' : isUnl ? '#38bdf8' : '#334155') + '" stroke-width="0.9" opacity="0.65"/>' +
+          '<circle cx="' + nx + '" cy="' + ny + '" r="23" fill="' + (isCur ? '#0e2444' : isDlcNode && isUnl ? '#2e1065' : isUnl ? '#121b38' : '#121622') + '" stroke="' + (isCur ? '#38e8ff' : isDlcNode ? '#c084fc' : isUnl ? 'url(#' + gGold + ')' : '#475569') + '" stroke-width="' + (isCur ? '2.8' : '2.2') + '"/>' +
+          '<circle cx="' + nx + '" cy="' + ny + '" r="19" fill="none" stroke="' + (isCur ? '#fde047' : isDlcNode ? '#fef08a' : isUnl ? '#38bdf8' : '#334155') + '" stroke-width="0.9" opacity="0.65"/>' +
           centerIcon +
           clearedCrown +
+          dlcRibbon +
           // Clean Dark 2-Tier Pill Label below node (region name top, JLPT subtitle bottom)
           '<g>' +
             '<rect x="' + (pillX - pillW / 2).toFixed(1) + '" y="' + (pillY - pillH / 2).toFixed(1) + '" width="' + pillW.toFixed(1) + '" height="' + pillH + '" rx="10" fill="#080d1c" fill-opacity="0.94" stroke="' + (isCur ? '#38e8ff' : isUnl ? '#d4af37' : '#475569') + '" stroke-width="1.25"/>' +

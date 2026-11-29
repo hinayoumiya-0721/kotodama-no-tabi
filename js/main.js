@@ -472,7 +472,7 @@
         Sound.playSFX('levelup');
         autoSave();
         refreshActiveView();
-        showToast('🗺️ 測試工具：已解鎖全部 6 大區域與全部 10 座閱讀副本！', 'gold');
+        showToast(`🗺️ 測試工具：已解鎖全部 ${getRegions().length} 大區域與全部 ${getReadingDungeons().length} 座閱讀副本！`, 'gold');
       });
     }
     if ($('dev-trigger-boss')) {
