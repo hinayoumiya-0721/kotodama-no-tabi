@@ -259,6 +259,9 @@
     renderObjectiveBar('explore-objective');
     const region = getRegionById(state.progress.currentRegionId) || getRegions()[0];
     if (!region) return;
+    // Region arrival story (first visit only; not in the middle of the first-battle tutorial)
+    const tutStep = getTutorialStep();
+    if (tutStep !== 1 && tutStep !== 2) maybePlayStory(region.id, 'arrive');
     const pct = clamp(state.progress.regionExplore[region.id] || 0, 0, 100);
     const bossDefeated = state.progress.defeatedBosses.includes(region.id);
     const bossReady = pct >= 100 || bossDefeated;
@@ -586,6 +589,10 @@
       showToast('找不到此區域的首領資料。', 'error');
       return;
     }
-    addExploreLog(`👹 挑戰區域首領【${boss.name}】！`, 'battle');
-    startBattle(boss, { returnView: 'explore' });
+    const rid = regionId || state.progress.currentRegionId;
+    // Pre-boss story plays once, then the fight starts
+    maybePlayStory(rid, 'preboss', () => {
+      addExploreLog(`👹 挑戰區域首領【${boss.name}】！`, 'battle');
+      startBattle(boss, { returnView: 'explore' });
+    });
   }

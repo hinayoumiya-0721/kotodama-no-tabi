@@ -1325,7 +1325,11 @@
         ${rewardLines.map((l) => `<div>${l}</div>`).join('')}
       </div>`,
       enemy.isBoss ? '👑' : '⚔️',
-      () => switchView(targetView)
+      () => {
+        switchView(targetView);
+        // Region clear story after the first boss defeat
+        if (enemy.isBoss) maybePlayStory(regionId, 'clear');
+      }
     );
   }
 

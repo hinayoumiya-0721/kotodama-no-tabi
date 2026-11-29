@@ -52,7 +52,7 @@ function loadGame() {
   // audio.js / svg_art.js need browser APIs and are left out; game code guards their absence.
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script src="([^"]+\.js)"><\/script>/g)].map((m) => m[1]);
-  const files = scripts.filter((f) => f.startsWith('data/questions/') || f === 'data.js' || f === 'dlc_data.js' || f.startsWith('js/'));
+  const files = scripts.filter((f) => f.startsWith('data/') || f === 'data.js' || f === 'dlc_data.js' || f.startsWith('js/'));
   if (!files.some((f) => f.startsWith('data/questions/'))) throw new Error('no question bank scripts found in index.html');
   if (!files.includes('js/main.js')) throw new Error('game modules (js/*.js) not found in index.html');
   for (const file of files) {
@@ -787,6 +787,49 @@ test('DLC region r7 and DLC titles pass sanitizeSaveData whitelist', () => {
   assert.strictEqual(s.progress.regionExplore.r7, 85);
   assert.strictEqual(s.player.activeTitle, '星詠みの継承者');
   assert.strictEqual(s.player.equipment.weapon, 'wp_starlight_quill');
+});
+
+console.log('\nregion story');
+
+test('every region has arrive / preboss / clear scenes with valid speakers and balanced ruby', () => {
+  const { checkHtml } = require(path.join(ROOT, 'tools', 'validate-questions.js'));
+  const S = ctx.GAME_DATA.STORY;
+  const speakers = new Set(['narr', 'kotoha', 'hero', 'boss', 'mayor', 'merchant', 'scholar', 'priest']);
+  ctx.GAME_DATA.REGIONS.forEach((r) => {
+    assert.ok(S[r.id], `story for ${r.id}`);
+    ['arrive', 'preboss', 'clear'].forEach((m) => {
+      const lines = S[r.id][m];
+      assert.ok(Array.isArray(lines) && lines.length >= 3, `${r.id}:${m} has >= 3 lines`);
+      lines.forEach((l, i) => {
+        assert.ok(speakers.has(l.s), `${r.id}:${m}#${i} speaker ${l.s}`);
+        assert.ok(l.jp && l.zh, `${r.id}:${m}#${i} has jp + zh`);
+        const html = l.jp.replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+        assert.ok(!/[{}]/.test(html.replace(/\{name\}/g, '')), `${r.id}:${m}#${i} no broken {kanji|kana} markup`);
+        assert.deepStrictEqual(checkHtml(html), [], `${r.id}:${m}#${i} ruby ok`);
+      });
+    });
+  });
+});
+
+test('story plays once, is skippable, can be turned off, and survives save sanitizing', () => {
+  const st = Game.getState();
+  st.progress.seenStories = [];
+  st.settings.storyEnabled = true;
+  let done = 0;
+  assert.strictEqual(Game.maybePlayStory('r2', 'arrive', () => { done += 1; }), true, 'first time plays');
+  assert.strictEqual(Game.getStoryState().active, true);
+  Game.endStory(); // 跳過
+  assert.strictEqual(done, 1, 'onDone runs after skip');
+  assert.strictEqual(Game.maybePlayStory('r2', 'arrive', () => { done += 1; }), false, 'second time does not play');
+  assert.strictEqual(done, 2, 'onDone still runs when nothing plays');
+  st.settings.storyEnabled = false;
+  assert.strictEqual(Game.maybePlayStory('r3', 'arrive'), false, 'disabled → no story');
+  st.settings.storyEnabled = true;
+
+  const s = sanitize({ player: { name: 'S' }, progress: { seenStories: ['r2:arrive', 'r7:clear', 'r9:arrive', '__proto__', 5] }, settings: { storyEnabled: false } });
+  same(s.progress.seenStories, ['r2:arrive', 'r7:clear']);
+  assert.strictEqual(s.settings.storyEnabled, false);
+  assert.strictEqual(sanitize({ player: { name: 'S' } }).settings.storyEnabled, true, 'default on');
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

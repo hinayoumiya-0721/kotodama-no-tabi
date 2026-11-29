@@ -121,6 +121,7 @@
             <button id="btn-toggle-bgm" type="button" class="btn-hud" title="切換背景音樂"><img class="px-icon" src="assets/icons/music.svg" alt="" aria-hidden="true" draggable="false"> BGM</button>
             <button id="btn-toggle-sfx" type="button" class="btn-hud" title="切換音效"><img class="px-icon" src="assets/icons/speaker.svg" alt="" aria-hidden="true" draggable="false"> SFX</button>
             <button id="btn-open-guide" type="button" class="btn-hud" title="新手玩法速覽">❓ 玩法</button>
+            <button id="btn-toggle-story" type="button" class="btn-hud" title="開關各區域的劇情對話" aria-pressed="true">📖 劇情：開</button>
             <button id="btn-install-app" type="button" class="btn-hud js-install-app hidden" title="安裝到桌面／主畫面，可離線遊玩">📲 安裝</button>
           </div>
         </div>
@@ -675,6 +676,7 @@
           <button type="button" class="tab-btn active" data-tab="bestiary" role="tab">👹 魔物圖鑑</button>
           <button type="button" class="tab-btn" data-tab="achievements" role="tab">🏆 成就殿堂</button>
           <button type="button" class="tab-btn" data-tab="mistakes" role="tab">📝 錯題筆記</button>
+          <button type="button" class="tab-btn" data-tab="story" role="tab">📖 劇情回顧</button>
         </div>
 
         <div id="codex-summary" class="codex-summary panel-card"></div>
@@ -865,6 +867,28 @@
       </div>
     </div>
 
+    <!-- Region story cutscene (js/story.js) — click / Enter to advance, 跳過 or Esc to skip -->
+    <div id="story-overlay" class="story-overlay hidden" role="dialog" aria-modal="true" aria-label="劇情">
+      <div class="story-box">
+        <div class="story-head">
+          <span id="story-chapter" class="story-chapter"></span>
+          <button id="btn-story-skip" type="button" class="btn btn-secondary btn-sm">跳過 ▶▶</button>
+        </div>
+        <div class="story-body">
+          <div id="story-portrait" class="story-portrait"></div>
+          <div class="story-text">
+            <div id="story-speaker" class="story-speaker"></div>
+            <div id="story-jp" class="story-jp jp-text"></div>
+            <div id="story-zh-wrap" class="zh-peek-wrap">
+              <button id="btn-story-peek" type="button" class="btn-peek-zh">偷看中譯</button>
+              <div id="story-zh" class="story-zh zh-collapsible"></div>
+            </div>
+          </div>
+        </div>
+        <div class="story-foot"><span id="story-progress"></span><span class="story-next">▼ 點擊或按 Enter 繼續</span></div>
+      </div>
+    </div>
+
     <!-- Discreet Corner Bug Report Button -->
     <button id="btn-bug-report" type="button" class="bug-report-fab" title="回報 Bug 或提供建議" aria-label="回報 Bug">
       <span class="bug-fab-icon" aria-hidden="true">🐞</span>
@@ -954,6 +978,10 @@
           <summary>想再看一次新手教學？</summary>
           <p>右上角 ⚙ →「❓ 玩法」可以重看重點，也能重新進行新手實戰。</p>
         </details>
+        <details class="faq-item">
+          <summary>劇情可以跳過或重看嗎？</summary>
+          <p>每個區域在第一次抵達、挑戰首領前、擊敗首領後各有一段劇情。點畫面或按 Enter 看下一句，按「跳過」或 Esc 直接結束。看過的劇情可以到「手帳 → 圖鑑 → 📖 劇情回顧」重看；不想看劇情的話，可以在 ⚙ 把「📖 劇情」關掉。</p>
+        </details>
       </div>
     </aside>
 
@@ -997,6 +1025,7 @@
   <script src="data/questions/dlc-n2.js"></script>
   <script src="data/questions/dlc-n1.js"></script>
   <script src="dlc_data.js"></script>
+  <script src="data/story.js"></script>
   <script src="audio.js"></script>
   <script src="svg_art.js"></script>
   <script src="js/core.js"></script>
@@ -1010,6 +1039,7 @@
   <script src="js/drill-faq-pwa.js"></script>
   <script src="js/menus.js"></script>
   <script src="js/save-ui.js"></script>
+  <script src="js/story.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

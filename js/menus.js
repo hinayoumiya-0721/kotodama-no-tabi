@@ -800,6 +800,12 @@
           `;
         }).join('')}
       </div>`;
+    } else if (uiTabs.codex === 'story') {
+      const all = getAllStoryIds();
+      const seen = all.filter((id) => hasSeenStory(id)).length;
+      if (summaryEl) summaryEl.innerHTML = `📖 已解鎖劇情：<strong>${seen} / ${all.length}</strong> 段（看過的劇情可以在這裡重看）`;
+      contentEl.innerHTML = renderStoryReplayHtml();
+      bindStoryReplayButtons(contentEl);
     } else if (uiTabs.codex === 'mistakes') {
       if (summaryEl) {
         summaryEl.innerHTML = `📝 錯題筆記收錄：<strong>${state.mistakes.length} 題</strong>（答錯時自動收錄，點擊「標記已掌握」即可移出）`;

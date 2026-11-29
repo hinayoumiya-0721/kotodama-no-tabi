@@ -375,6 +375,7 @@
     }
     document.addEventListener('keydown', handleDrillKeydown);
     initFaqDrawer();
+    initStory();
     initPwa();
     if ($('btn-tutorial-close')) {
       $('btn-tutorial-close').addEventListener('click', () => {
@@ -603,7 +604,11 @@
     answerDrill,
     nextDrillQuestion,
     finishDrill,
-    getDrillState: () => drill
+    getDrillState: () => drill,
+    maybePlayStory,
+    playStory,
+    endStory,
+    getStoryState: () => story
   };
 
   global.Game = Game;

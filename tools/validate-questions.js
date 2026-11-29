@@ -23,7 +23,7 @@ function loadGameData() {
   // Load the data scripts exactly in index.html order (question parts → data.js → DLC parts → dlc_data.js),
   // because data.js consumes and clears the shared question-part registry.
   const files = [...html.matchAll(/<script src="([^"]+\.js)"><\/script>/g)].map((m) => m[1])
-    .filter((f) => f.startsWith('data/questions/') || f === 'data.js' || f === 'dlc_data.js');
+    .filter((f) => f.startsWith('data/') || f === 'data.js' || f === 'dlc_data.js');
   const ctx = { console };
   ctx.window = ctx;
   vm.createContext(ctx);

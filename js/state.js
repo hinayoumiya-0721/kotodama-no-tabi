@@ -56,6 +56,7 @@
         defeatedBosses: [],
         defeatedElites: [],
         tutorialStep: 0,
+        seenStories: [],
         unlockedAllOverride: false,
         clearedReadings: [],
         shrineBest: {},
@@ -109,6 +110,7 @@
         immersionMode: 'standard',
         difficultyMode: 'adaptive',
         adaptiveStartJlpt: 'N4',
+        storyEnabled: true,
         uiScale: 'normal'
       }
     };
@@ -244,6 +246,11 @@
     });
     out.progress.defeatedBosses = Array.isArray(rpr.defeatedBosses)
       ? Array.from(new Set(toStrList(rpr.defeatedBosses).filter((id) => validRegionSet.has(id))))
+      : [];
+    // Story scenes already watched ("r1:arrive" …); only known scene ids survive
+    const validStoryIds = new Set(getAllStoryIds());
+    out.progress.seenStories = Array.isArray(rpr.seenStories)
+      ? Array.from(new Set(toStrList(rpr.seenStories).filter((id) => validStoryIds.has(id))))
       : [];
     // Regions whose mid-exploration elite has been beaten (missing in pre-v1.5 saves → [])
     out.progress.defeatedElites = Array.isArray(rpr.defeatedElites)
@@ -416,6 +423,7 @@
       out.settings.immersionMode = 'standard';
     }
     out.settings.furigana = out.settings.immersionMode === 'standard';
+    out.settings.storyEnabled = rset.storyEnabled !== false;
     const validModes = new Set(DIFFICULTY_MODES.map((m) => m.id));
     out.settings.difficultyMode = typeof rset.difficultyMode === 'string' && validModes.has(rset.difficultyMode)
       ? rset.difficultyMode
