@@ -5,7 +5,7 @@
  */
 
 // <precache> 由 tools/gen-sw-precache.js 產生，請勿手動編輯
-const CACHE_VERSION = 'dac2e60d2452';
+const CACHE_VERSION = 'f3b99cd7e99a';
 const PRECACHE = [
   "./",
   "assets/app/icon-180.png",
@@ -88,6 +88,7 @@ const PRECACHE = [
   "data/questions/r4.js",
   "data/questions/r5.js",
   "data/questions/r6.js",
+  "data/story.js",
   "dlc_data.js",
   "index.html",
   "js/battle.js",
@@ -100,6 +101,7 @@ const PRECACHE = [
   "js/reading-shrine.js",
   "js/save-ui.js",
   "js/state.js",
+  "js/story.js",
   "js/town.js",
   "js/ui.js",
   "manifest.webmanifest",
