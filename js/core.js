@@ -1004,6 +1004,49 @@
       + '</svg>';
   }
 
+  // Strip the retry query (?r=…) so the same picture compares equal after a retry
+  function portraitHref(imageEl) {
+    return String((imageEl && imageEl.getAttribute('href')) || '').split('?')[0];
+  }
+
+  // Put character art into a container. If the container already shows the same portrait
+  // image and only the pose / emotion changed, update the <svg> attributes in place instead
+  // of rebuilding it — a rebuilt <image> can flash blank while the browser loads it again.
+  function setArtHtml(el, html) {
+    if (!el) return;
+    const cur = el.firstElementChild;
+    const curImg = cur && cur.classList && cur.classList.contains('has-portrait-img') && cur.querySelector('image');
+    if (curImg && el.children.length === 1 && typeof document !== 'undefined' && document.createElement) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = String(html || '').trim();
+      const next = tpl.content && tpl.content.firstElementChild;
+      const nextImg = next && tpl.content.children.length === 1 && next.querySelector && next.querySelector('image');
+      if (nextImg && portraitHref(nextImg) === portraitHref(curImg)) {
+        Array.from(cur.attributes).forEach((a) => { if (!next.hasAttribute(a.name)) cur.removeAttribute(a.name); });
+        Array.from(next.attributes).forEach((a) => { if (cur.getAttribute(a.name) !== a.value) cur.setAttribute(a.name, a.value); });
+        return;
+      }
+    }
+    el.innerHTML = html || '';
+  }
+
+  // A portrait that fails to load (flaky mobile network) is retried a few times instead of
+  // staying blank until the next re-render.
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('error', (e) => {
+      const t = e.target;
+      if (!t || String(t.tagName).toLowerCase() !== 'image') return;
+      const href = portraitHref(t);
+      if (href.indexOf('assets/') !== 0) return;
+      const tries = Number(t.getAttribute('data-retry') || 0);
+      if (tries >= 3) return;
+      t.setAttribute('data-retry', String(tries + 1));
+      setTimeout(() => {
+        if (t.isConnected) t.setAttribute('href', `${href}?r=${tries + 1}`);
+      }, 700 * (tries + 1));
+    }, true);
+  }
+
   const Art = {
     logo() {
       try {

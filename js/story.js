@@ -92,7 +92,7 @@
     if (box) box.classList.toggle('is-narration', line.s === 'narr');
     const portrait = $('story-portrait');
     if (portrait) {
-      portrait.innerHTML = sp.art || '';
+      setArtHtml(portrait, sp.art || '');
       portrait.classList.toggle('hidden', !sp.art);
       portrait.setAttribute('data-speaker', line.s);
     }

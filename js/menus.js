@@ -12,7 +12,7 @@
 
     const charArtEl = $('char-hero-art');
     if (charArtEl) {
-      charArtEl.innerHTML = Art.hero(p.jobId, 'idle');
+      setArtHtml(charArtEl, Art.hero(p.jobId, 'idle'));
       charArtEl.setAttribute('data-char-pose', 'idle');
       charArtEl.title = '點擊切換展示動作差分';
       charArtEl.onclick = () => {
@@ -20,7 +20,7 @@
         const cur = charArtEl.getAttribute('data-char-pose') || 'idle';
         const next = order[(order.indexOf(cur) + 1) % order.length];
         charArtEl.setAttribute('data-char-pose', next);
-        charArtEl.innerHTML = Art.hero(p.jobId, next);
+        setArtHtml(charArtEl, Art.hero(p.jobId, next));
         Sound.playSFX('click');
       };
     }

@@ -554,7 +554,7 @@
     p.mp = clamp(p.mp, 0, stats.maxMp);
 
     const avatarEl = $('hud-avatar');
-    if (avatarEl) avatarEl.innerHTML = Art.hero(p.jobId);
+    if (avatarEl) setArtHtml(avatarEl, Art.hero(p.jobId));
     const nameEl = $('hud-name');
     if (nameEl) nameEl.textContent = p.name;
     const lvEl = $('hud-level');

@@ -5,7 +5,7 @@
  */
 
 // <precache> 由 tools/gen-sw-precache.js 產生，請勿手動編輯
-const CACHE_VERSION = 'abea7ce8c140';
+const CACHE_VERSION = '6ab433776f73';
 const PRECACHE = [
   "./",
   "assets/app/icon-180.png",
@@ -143,7 +143,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    event.respondWith(networkFirst(req));
+    // Images/icons only change together with CACHE_VERSION, so serve them straight from the
+    // precache — no waiting on (or timing out against) a slow network.
+    event.respondWith(url.pathname.includes('/assets/') ? cacheFirst(req) : networkFirst(req));
   } else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(staleWhileRevalidate(req));
   }
@@ -174,6 +176,15 @@ async function networkFirst(req) {
     }
     throw err;
   }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE_NAME);
+  const hit = await cache.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && res.ok && res.type === 'basic') cache.put(new Request(new URL(req.url).pathname), res.clone());
+  return res;
 }
 
 async function staleWhileRevalidate(req) {

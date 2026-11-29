@@ -131,14 +131,14 @@
     const heroKey = `${p.jobId}:${hPose}`;
     const heroArtEl = $('battle-hero-art');
     if (heroArtEl && (force || battle.renderedHeroKey !== heroKey)) {
-      heroArtEl.innerHTML = Art.hero(p.jobId, hPose);
+      setArtHtml(heroArtEl, Art.hero(p.jobId, hPose));
       battle.renderedHeroKey = heroKey;
     }
 
     const enemyKey = `${enemy.id}:${Boolean(enemy.isBoss)}:${ePose}`;
     const enemyArtEl = $('battle-enemy-art');
     if (enemyArtEl && (force || battle.renderedEnemyKey !== enemyKey)) {
-      enemyArtEl.innerHTML = Art.enemy(enemy.id, enemy.isBoss, ePose);
+      setArtHtml(enemyArtEl, Art.enemy(enemy.id, enemy.isBoss, ePose));
       battle.renderedEnemyKey = enemyKey;
     }
 

@@ -295,14 +295,14 @@
 
     const portraitEl = $('dialogue-portrait');
     if (portraitEl) {
-      portraitEl.innerHTML = Art.npc(npc.id, emotion);
+      setArtHtml(portraitEl, Art.npc(npc.id, emotion));
       portraitEl.className = portraitEl.className.replace(/\bnpc-state-\S+/g, '').trim();
       void portraitEl.offsetWidth;
       portraitEl.classList.add(`npc-state-${emotion}`);
     }
     const activeNpcCardAvatar = document.querySelector(`#town-npc-grid .npc-card[data-npc-id="${npc.id}"] .npc-avatar`);
     if (activeNpcCardAvatar) {
-      activeNpcCardAvatar.innerHTML = Art.npc(npc.id, emotion);
+      setArtHtml(activeNpcCardAvatar, Art.npc(npc.id, emotion));
     }
     if ($('dialogue-speaker')) $('dialogue-speaker').textContent = npc.name;
     if ($('dialogue-role-tag')) $('dialogue-role-tag').textContent = npc.title || npc.role || '城鎮居民';
