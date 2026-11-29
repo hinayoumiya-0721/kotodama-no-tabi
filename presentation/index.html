@@ -62,6 +62,7 @@
   .presenter span[contenteditable] { color: var(--cream); border-bottom: 2px dashed transparent; outline: none; padding: 0 4px; min-width: 2em; display: inline-block; }
   .presenter span[contenteditable]:hover, .presenter span[contenteditable]:focus { border-bottom-color: var(--border); }
   .presenter .sep { color: var(--border); }
+  .presenter .unit { margin-left: -22px; color: var(--cream-dk); }
   .cover .right img { width: 620px; display: block; }
   .hint { position: absolute; left: 140px; bottom: 60px; font-size: 22px; color: #5d5791; }
 
@@ -205,10 +206,19 @@
 
   /* ---- 12 end ---- */
   .end { align-items: center; justify-content: center; text-align: center; }
-  .end .logo { font-size: 150px; }
-  .end .url { font-size: 46px; color: var(--cyan); margin-top: 30px; font-weight: 500; }
-  .end .qa { font-family: var(--pix); font-size: 64px; margin-top: 70px; color: var(--gold); }
-  .end .kotoha { position: absolute; right: 80px; bottom: 0; width: 470px; }
+  .end .logo { font-size: 120px; }
+  .end .url { font-size: 34px; color: var(--cyan); margin-top: 18px; font-weight: 500; }
+  .end .play { display: flex; align-items: center; gap: 56px; margin-top: 44px; text-align: left; }
+  .end .qr { width: 330px; height: 330px; background: var(--cream); border: 6px solid var(--gold-dk); box-shadow: 0 0 0 6px var(--ink); }
+  .end .qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .end .scan { font-size: 50px; font-weight: 700; }
+
+  /* Backup page (when the video can't play) */
+  .backup { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 60px; }
+  .backup figure { margin: 0; }
+  .backup figcaption { padding: 18px 24px; font-size: 32px; color: var(--cream-dk); text-align: center; }
+  .end .qa { font-family: var(--pix); font-size: 56px; margin-top: 50px; color: var(--gold); }
+  .end .kotoha { position: absolute; right: 50px; bottom: 0; width: 360px; }
 
   /* Toolbar: slides down when the mouse reaches the top edge (always visible while editing) */
   #toolbar { position: fixed; top: 0; left: 50%; transform: translate(-50%, -110%); display: flex; gap: 8px; padding: 8px 10px; background: rgba(11,10,24,.95); border: 2px solid var(--border); border-top: none; z-index: 30; transition: transform .2s ease; font: 15px var(--sans); }
@@ -246,11 +256,9 @@
       <div class="rule"></div>
       <p class="sub">用一款 RPG 學日文　—　自主學習成果發表</p>
       <div class="presenter">
-        <span contenteditable="true" spellcheck="false" data-meta-key="class" data-ph="班級"></span>
-        <span contenteditable="true" spellcheck="false" data-meta-key="seat" data-ph="座號"></span>
+        <span contenteditable="true" spellcheck="false" data-meta-key="class" data-ph="000"></span><span class="unit">班</span>
+        <span contenteditable="true" spellcheck="false" data-meta-key="seat" data-ph="00"></span><span class="unit">號</span>
         <span contenteditable="true" spellcheck="false" data-meta-key="name" data-ph="姓名"></span>
-        <span class="sep">｜</span>
-        <span>指導老師</span><span contenteditable="true" spellcheck="false" data-meta-key="advisor" data-ph="（填寫）"></span>
         <span class="sep">｜</span>
         <span contenteditable="true" spellcheck="false" data-meta-key="date" data-ph="發表日期"></span>
       </div>
@@ -308,11 +316,11 @@
           <div class="tl-node"><span class="tl-dot"></span>3 天後</div><span class="tl-line"></span>
           <div class="tl-node"><span class="tl-dot"></span>7 天後</div>
         </div>
-        <p class="lead" style="font-size:34px;">也可以到「浸式刷題」<br>專心練錯題。</p>
+        <p class="lead" style="font-size:34px;">也可以到「沉浸式刷題」<br>專心練錯題。</p>
       </div>
     </div>
     <div class="facts" style="margin-top:40px;"><span>假名＋中文</span><span style="background:none;box-shadow:none;padding:14px 0;">▶</span><span>無假名</span><span style="background:none;box-shadow:none;padding:14px 0;">▶</span><span>全日文</span><span style="background:none;box-shadow:none;color:var(--cream-dk);">三段提示，程度變好就逐步拿掉</span></div>
-    <aside class="notes">很多學習遊戲答錯只會扣血，玩家不知道自己錯在哪。我的設計是：答錯一定要看完解說才能繼續；錯的題目會被收進錯題筆記，在 1 天、3 天、7 天後重新出現，這是依照遺忘曲線的間隔複習。不想打怪的時候，也可以到「浸式刷題」專心練錯題。另外，畫面上的提示分成三段：一開始有假名和中文，程度變好之後可以拿掉假名，最後變成全日文。</aside>
+    <aside class="notes">很多學習遊戲答錯只會扣血，玩家不知道自己錯在哪。我的設計是：答錯一定要看完解說才能繼續；錯的題目會被收進錯題筆記，在 1 天、3 天、7 天後重新出現，這是依照遺忘曲線的間隔複習。不想打怪的時候，也可以到「沉浸式刷題」專心練錯題。另外，畫面上的提示分成三段：一開始有假名和中文，程度變好之後可以拿掉假名，最後變成全日文。</aside>
   </section>
 
   <!-- 06 規模 -->
@@ -340,8 +348,8 @@
       <div class="frame role"><h3>其他 AI</h3><div class="who">試玩・美術</div><ul><li>Gemini：挑毛病</li><li>Codex：生成美術</li></ul></div>
     </div>
     <div class="flow"><span>我提出需求</span><i>▶</i><span>AI 實作</span><i>▶</i><span>自動測試</span><i>▶</i><span class="hl">朋友試玩・回饋</span><i>▶</i><span>再修改</span></div>
-    <div class="stats"><span><b>4</b>天</span><span><b>34</b>次修改合併</span><span><b>7</b>個版本發佈</span></div>
-    <aside class="notes">這個作品我是和 AI 一起做的。我的角色像企劃和驗收者：決定要做什麼、親自試玩、判斷改得好不好。程式主要由 Claude 撰寫，另外請 Gemini 扮演挑剔的玩家找問題，角色和魔物的圖則是用 Codex 生成的。流程是：我提出需求，AI 實作，跑過自動測試，再給朋友試玩、收集回饋，然後再修改。不同 AI 之間靠一份「工作日誌」交接。四天裡一共合併了 34 次修改、發佈了 7 個版本。其中最重要的一環，是朋友的試玩回饋。</aside>
+    <div class="stats"><span><b>4</b>天密集衝刺</span><span><b>34</b>次修改合併</span><span><b>7</b>個版本發佈</span></div>
+    <aside class="notes">這個作品我是和 AI 一起做的。我的角色像企劃和驗收者：決定要做什麼、親自試玩、判斷改得好不好。程式主要由 Claude 撰寫，另外請 Gemini 扮演挑剔的玩家找問題，角色和魔物的圖則是用 Codex 生成的。流程是：我提出需求，AI 實作，跑過自動測試，再給朋友試玩、收集回饋，然後再修改。不同 AI 之間靠一份「工作日誌」交接。最後 4 天的密集衝刺裡，一共合併了 34 次修改、發佈了 7 個版本。其中最重要的一環，是朋友的試玩回饋。</aside>
   </section>
 
   <!-- 08 試玩回饋 -->
@@ -471,10 +479,24 @@
   <!-- 12 結尾 -->
   <section class="slide end" data-sec="15">
     <div class="logo">言霊の旅</div>
-    <div class="url">hinayoumiya-0721.github.io/kotodama-no-tabi</div>
+    <div class="play">
+      <div class="qr"><img src="assets/qr-game.svg" alt="遊戲網址 QR Code"></div>
+      <div><div class="scan">手機掃描，馬上玩</div><div class="url">hinayoumiya-0721.github.io/kotodama-no-tabi</div></div>
+    </div>
     <div class="qa">謝謝聆聽・Q&amp;A</div>
     <img class="kotoha" src="assets/npc_guide.png" alt="">
-    <aside class="notes">遊戲現在就可以在這個網址免費遊玩，歡迎大家試試看。謝謝大家聆聽，接下來是提問時間。</aside>
+    <aside class="notes">遊戲現在就可以免費遊玩，用手機掃這個 QR Code 就能直接打開，歡迎大家試試看。謝謝大家聆聽，接下來是提問時間。</aside>
+  </section>
+
+  <!-- 備用頁：影片無法播放時（不計入 10 分鐘） -->
+  <section class="slide" data-sec="0">
+    <p class="kicker">備用頁</p>
+    <h1>影片無法播放時</h1>
+    <div class="backup">
+      <figure class="frame"><img src="assets/backup-battle.png" alt="戰鬥畫面"><figcaption>答對日文，就是攻擊</figcaption></figure>
+      <figure class="frame"><img src="assets/backup-modes.png" alt="三種玩法"><figcaption>冒險、沉浸式刷題、聽力</figcaption></figure>
+    </div>
+    <aside class="notes">（只在第 3 頁影片無法播放時使用：在第 3 頁按 B 跳到這頁，講完再按一次 B 回到第 3 頁，接著往下翻。）左邊是戰鬥畫面：遇到魔物時出一題日文，選對答案，這個字就會變成言靈打中魔物。右邊是三種玩法：想打怪就冒險，想專心就用沉浸式刷題，也可以單獨練聽力。</aside>
   </section>
 
 </div>
@@ -502,6 +524,7 @@
   const progress = document.getElementById('progress');
   const notes = document.getElementById('notes');
   let idx = 0;
+  let backFrom = 2; // where the B key returns to from the backup page (default: the video slide)
 
   // Scale the 1920×1080 stage to fit the window
   function fit() {
@@ -541,6 +564,11 @@
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
     } else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('open');
     else if (e.key === 'e' || e.key === 'E') setEditing(!document.body.classList.contains('editing'));
+    else if (e.key === 'b' || e.key === 'B') {
+      // Backup page (last slide) and back again
+      const last = slides.length - 1;
+      if (idx !== last) { backFrom = idx; show(last); } else show(backFrom);
+    }
   });
   // Click right two-thirds → next, left third → previous (not on video / editable fields / tools)
   document.addEventListener('click', (e) => {
@@ -717,7 +745,8 @@
     return im;
   }
   function toPng(im, sx, sy, sw, sh, outW) {
-    const scale = Math.min(4, Math.max(1, outW / sw));
+    // Vector images (QR code, icons) are rasterised at full output size so they stay sharp
+    const scale = /svg\+xml|\.svg/.test(im.src) ? Math.max(1, outW / sw) : Math.min(4, Math.max(1, outW / sw));
     const c = document.createElement('canvas');
     c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
     const g = c.getContext('2d');
