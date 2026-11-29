@@ -832,5 +832,59 @@ test('story plays once, is skippable, can be turned off, and survives save sanit
   assert.strictEqual(sanitize({ player: { name: 'S' } }).settings.storyEnabled, true, 'default on');
 });
 
+test('break scroll only breaks the shield: no HP damage, so 3 / 4 / 6 answers still hold (QA v2.1 L-1)', () => {
+  const st = Game.getState();
+  const enemy = Game.getEnemyById('boss_r1_golem');
+  const prevScrollTo = ctx.window.scrollTo;
+  ctx.window.scrollTo = () => {};
+  try {
+    Game.startBattle(enemy.id);
+    Game.addItem('con_break_scroll', 2);
+    const hpBefore = vm.runInContext('battle.enemyHp', ctx);
+    const breakBefore = vm.runInContext('battle.enemyBreak', ctx);
+    vm.runInContext("useBattleConsumable('con_break_scroll')", ctx);
+    assert.strictEqual(vm.runInContext('battle.enemyHp', ctx), hpBefore, 'scroll deals no HP damage');
+    assert.ok(vm.runInContext('battle.enemyBreak', ctx) < breakBefore, 'scroll still breaks the shield');
+    const qtyAfterFirst = (st.inventory.find((i) => i.id === 'con_break_scroll') || { qty: 0 }).qty;
+    vm.runInContext("useBattleConsumable('con_break_scroll')", ctx);
+    const qtyAfterSecond = (st.inventory.find((i) => i.id === 'con_break_scroll') || { qty: 0 }).qty;
+    assert.strictEqual(qtyAfterSecond, qtyAfterFirst, 'second scroll in the same battle is refused');
+  } finally {
+    vm.runInContext('stopBattleTimers(); battle.active = false;', ctx);
+    ctx.window.scrollTo = prevScrollTo;
+  }
+});
+
+test('shop only sells gear whose minRegion is unlocked (QA v2.1 L2-2)', () => {
+  const st = Game.getState();
+  const prev = { level: st.player.level, bosses: st.progress.defeatedBosses.slice(), override: st.progress.unlockedAllOverride };
+  st.player.level = 1;
+  st.progress.defeatedBosses = [];
+  st.progress.unlockedAllOverride = false;
+  const onSale = (id) => ctx.isItemOnSale(Game.getItemById(id));
+  assert.strictEqual(onSale('ar_astral_robe'), false, 'r7 legendary not on sale at Lv1');
+  assert.strictEqual(onSale('ac_celestial_astrolabe'), false, 'r7 accessory not on sale at Lv1');
+  const r1Gear = Object.values(ctx.GAME_DATA.ITEMS).find((i) => i.minRegion === 1 && i.shoppable !== false && i.price > 0);
+  assert.strictEqual(onSale(r1Gear.id), true, 'r1 gear on sale from the start');
+  assert.strictEqual(onSale('con_herb'), true, 'consumables always on sale');
+  st.progress.unlockedAllOverride = true;
+  assert.strictEqual(onSale('ar_astral_robe'), true, 'on sale once r7 is unlocked');
+  st.player.level = prev.level;
+  st.progress.defeatedBosses = prev.bosses;
+  st.progress.unlockedAllOverride = prev.override;
+});
+
+test('new game asks before overwriting an existing auto save, and keeps it on cancel (QA v2.1 L2-1)', () => {
+  const key = 'kotodama_save_auto';
+  const old = JSON.stringify({ version: 1, player: { name: 'Old', level: 7 } });
+  ctx.localStorage.setItem(key, old);
+  let asked = '';
+  ctx.confirm = (msg) => { asked = msg; return false; };
+  ctx.confirmCharacterCreation();
+  assert.ok(asked.includes('Old') && asked.includes('Lv.7'), 'confirm names the save being overwritten');
+  assert.strictEqual(ctx.localStorage.getItem(key), old, 'cancel keeps the auto save');
+  delete ctx.confirm;
+});
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);

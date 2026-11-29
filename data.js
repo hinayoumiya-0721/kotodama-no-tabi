@@ -1232,9 +1232,9 @@
       price: 90,
       shoppable: true,
       minRegion: 1,
-      desc: '記載破邪真言的咒符卷軸，對敵人造成 2 點破防與相當於答對一題的傷害（無法直接擊倒），每場戰鬥限用一張。',
+      desc: '記載破邪真言的咒符卷軸，對敵人造成 2 點破防（不造成傷害；護盾歸零時使敵人暈眩），每場戰鬥限用一張。',
       stats: { INT: 0, WIS: 0, CHA: 0, maxHp: 0, maxMp: 0 },
-      effect: { breakDamage: 2, bonusDamage: 25 }
+      effect: { breakDamage: 2 }
     },
     con_fever_charm: {
       id: 'con_fever_charm',

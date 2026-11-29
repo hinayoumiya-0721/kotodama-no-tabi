@@ -889,6 +889,23 @@
     const base = getJobBaseStats(job);
     const starterWeapon = getJobStarterWeaponId(job);
 
+    // A new game overwrites the auto slot (what「延續旅途」loads), so confirm first.
+    const existing = readRawSlot(SAVE_KEYS.auto);
+    if (existing && existing.player && typeof existing.player === 'object' && typeof global.confirm === 'function') {
+      const p = existing.player;
+      const oldName = typeof p.name === 'string' && p.name ? p.name.slice(0, 12) : '旅人';
+      const oldLevel = Math.max(1, Math.floor(Number(p.level)) || 1);
+      const ok = global.confirm(
+        `自動存檔裡已有「${oldName}」（Lv.${oldLevel}）的冒險進度。\n` +
+        '開始新旅途會覆蓋這份自動存檔，「延續旅途」將無法再讀回。\n' +
+        '若想保留，請先取消，到「💾 記憶書卷」存到手動欄位或下載存檔。\n\n確定要開始新旅途嗎？'
+      );
+      if (!ok) {
+        showToast('已取消，原本的冒險進度沒有變更。', 'info');
+        return;
+      }
+    }
+
     state = createDefaultState();
     state.player.name = name;
     state.player.jobId = job.id;

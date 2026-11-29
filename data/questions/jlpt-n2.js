@@ -1904,8 +1904,8 @@
       "type": "conjugation",
       "typeLabel": "句子重組（★）",
       "promptZh": "請將四個語塊重組為通順的日文句子，並選出填入 ★ 處的選項。",
-      "promptJp": "<ruby>社内<rt>しゃない</rt></ruby>ルールに　<span class=\"q-blank\">＿＿＿</span>　<span class=\"q-blank\">＿＿＿</span>　<span class=\"q-blank\">＿＿＿</span>　<span class=\"q-blank\" style=\"color:var(--gold-bright);\">★</span>　<ruby>改<rt>あらた</rt></ruby>めるべきだ。",
-      "fullRubyJp": "<ruby>社内<rt>しゃない</rt></ruby>ルールに<ruby>無理<rt>むり</rt></ruby>がある<ruby>以上<rt>いじょう</rt></ruby>、<ruby>現状<rt>げんじょう</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<span class=\"q-answer\"><ruby>思<rt>おも</rt></ruby>い<ruby>切<rt>き</rt></ruby>って</span><ruby>改<rt>あらた</rt></ruby>めるべきだ。",
+      "promptJp": "<ruby>社内<rt>しゃない</rt></ruby>ルールに　<span class=\"q-blank\" style=\"color:var(--gold-bright);\">★</span>　<span class=\"q-blank\">＿＿＿</span>　<span class=\"q-blank\">＿＿＿</span>　<span class=\"q-blank\">＿＿＿</span>　<ruby>改<rt>あらた</rt></ruby>めるべきだ。",
+      "fullRubyJp": "<ruby>社内<rt>しゃない</rt></ruby>ルールに<span class=\"q-answer\"><ruby>無理<rt>むり</rt></ruby>がある</span><ruby>以上<rt>いじょう</rt></ruby>、<ruby>現状<rt>げんじょう</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>思<rt>おも</rt></ruby>い<ruby>切<rt>き</rt></ruby>って<ruby>改<rt>あらた</rt></ruby>めるべきだ。",
       "tts": "社内ルールに無理がある以上、現状に合わせて思い切って改めるべきだ。",
       "options": [
         "<ruby>思<rt>おも</rt></ruby>い<ruby>切<rt>き</rt></ruby>って",
@@ -1913,12 +1913,12 @@
         "<ruby>現状<rt>げんじょう</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて",
         "<ruby>以上<rt>いじょう</rt></ruby>、"
       ],
-      "answerIndex": 0,
-      "kanaReading": "おもいきって",
-      "correctDisplay": "思い切って（おもいきって）",
-      "wrongReason": "正確語序為「社内ルールに〔無理がある〕〔以上、〕〔現状に合わせて〕★〔思い切って〕改めるべきだ」，第 4 格（★）應填入「思い切って」。",
+      "answerIndex": 1,
+      "kanaReading": "むりがある",
+      "correctDisplay": "無理がある（むりがある）",
+      "wrongReason": "正確語序為「社内ルールに★〔無理がある〕〔以上、〕〔現状に合わせて〕〔思い切って〕改めるべきだ」，第 1 格（★）為「無理がある」。「現状に合わせて」與「思い切って」前後對調也通順，所以 ★ 放在不受影響的第 1 格。",
       "explanation": "N2 義務主張「〜以上、〜べきだ（既然規則已經存在不合理之處，就應該果斷配合現狀修改）」。",
-      "hint": "★ 在最後一格，副詞直接修飾後方的「改めるべきだ（應該果斷修改）」。"
+      "hint": "★ 在第一格：先說規則「有不合理之處」，再接「以上、（既然…）」。"
     },
     {
       "id": "q_jlpt_n2_081",

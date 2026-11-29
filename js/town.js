@@ -500,6 +500,17 @@
 
   let lastPurchasedGearId = null;
 
+  // Gear goes on sale once its region (item.minRegion = 1..7) is unlocked, so late-game
+  // and DLC legendaries are not buyable at Lv1.
+  function isItemOnSale(item) {
+    if (!item || item.shoppable === false || item.shop === false || item.buyable === false) return false;
+    if (!(Number(item.price ?? item.cost ?? 0) > 0)) return false;
+    const minRegion = Math.floor(Number(item.minRegion)) || 1;
+    if (minRegion <= 1) return true;
+    const highest = Number(String(getHighestUnlockedRegionId()).replace(/^r/, '')) || 1;
+    return minRegion <= highest;
+  }
+
   function renderShopModal() {
     const stats = getTotalStats();
     const banner = $('shop-discount-banner');
@@ -535,7 +546,7 @@
     if (!content) return;
 
     if (uiTabs.shop === 'buy') {
-      const items = getItems().filter((it) => it.shoppable !== false && it.shop !== false && it.buyable !== false && Number(it.price ?? it.cost ?? 0) > 0);
+      const items = getItems().filter(isItemOnSale);
       if (items.length === 0) {
         content.innerHTML = '<p class="empty-hint">商會目前沒有上架商品。</p>';
         return;
@@ -583,7 +594,7 @@
       content.querySelectorAll('[data-buy-id]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const item = getItemById(btn.getAttribute('data-buy-id'));
-          if (!item) return;
+          if (!item || !isItemOnSale(item)) return;
           const cost = getShopBuyPrice(item);
           if (state.player.gold < cost) {
             showToast('🪙 盤纏不足，無法結算！', 'error');
