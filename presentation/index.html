@@ -744,6 +744,16 @@
     imgCache[src] = im;
     return im;
   }
+  // The trailer is embedded in the PPTX as a real video (needs the page served over http;
+  // opened from file:// the fetch fails and the slide falls back to the poster image)
+  let videoFailed = false;
+  async function videoData(src) {
+    try {
+      const blob = await (await fetch(src)).blob();
+      const url = await new Promise((r, j) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = j; fr.readAsDataURL(blob); });
+      return url.replace(/^data:/, '');
+    } catch (_) { videoFailed = true; return null; }
+  }
   function toPng(im, sx, sy, sw, sh, outW) {
     // Vector images (QR code, icons) are rasterised at full output size so they stay sharp
     const scale = /svg\+xml|\.svg/.test(im.src) ? Math.max(1, outW / sw) : Math.min(4, Math.max(1, outW / sw));
@@ -797,6 +807,7 @@
     const pptx = new window.PptxGenJS();
     pptx.layout = 'LAYOUT_WIDE'; // 13.333 × 7.5 in = 1920 × 1080 px at 144 px/in
     pptx.title = '言霊の旅｜自主學習成果發表';
+    videoFailed = false;
     const wasEditing = document.body.classList.contains('editing');
     if (wasEditing) setEditing(false);
 
@@ -824,7 +835,10 @@
           const nw = im.naturalWidth || 256, nh = im.naturalHeight || 256;
           const sx = ((vis.left - r.left) / r.width) * nw, sy = ((vis.top - r.top) / r.height) * nh;
           const sw = (vis.width / r.width) * nw, sh = (vis.height / r.height) * nh;
-          sl.addImage({ data: toPng(im, sx, sy, sw, sh, vis.width / k), ...box(vis) });
+          const pic = toPng(im, sx, sy, sw, sh, vis.width / k);
+          const vid = el.tagName === 'VIDEO' ? await videoData(el.getAttribute('src')) : null;
+          if (vid) sl.addMedia({ type: 'video', data: vid, extn: 'mp4', cover: pic, ...box(vis) });
+          else sl.addImage({ data: pic, ...box(vis) });
           continue;
         }
         const cs = getComputedStyle(el);
@@ -885,7 +899,7 @@
 
       const aside = slide.querySelector('aside.notes');
       let note = aside ? aside.textContent.trim() : '';
-      if (slide.querySelector('video')) note += '\n\n（影片檔：assets/promo.mp4。可在 PowerPoint 用「插入 ▸ 視訊」放到這一頁。）';
+      if (slide.querySelector('video') && videoFailed) note += '\n\n（影片沒有嵌入：用瀏覽器直接開檔案時讀不到影片。影片檔在 assets/promo.mp4，可在 PowerPoint 用「插入 ▸ 視訊」放到這一頁。）';
       if (note) sl.addNotes(note);
     }
     if (wasEditing) setEditing(true);
