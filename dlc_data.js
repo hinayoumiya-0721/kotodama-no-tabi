@@ -172,7 +172,7 @@
     {
       id: 'wp_starlight_quill',
       name: '星詠みの羽根筆',
-      jpName: '<ruby>星詠<rt>ほしよ</rt></ruby>みの<ruby>羽根筆<rt>はねぶで</rt></ruby>',
+      jpName: '<ruby>星詠<rt>ほしよ</rt></ruby>みの<ruby>羽根筆<rt>はねふで</rt></ruby>',
       type: 'weapon',
       rarity: 'legendary',
       icon: 'staff',

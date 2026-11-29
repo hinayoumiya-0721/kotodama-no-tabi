@@ -1508,11 +1508,11 @@
       showToast(`🧪 使用【${item.name}】，回復 +${val} MP！`, 'info');
     } else if (itemId === 'con_break_scroll' || effType === 'break' || eff.breakDamage) {
       const bVal = Number(eff.breakDamage || eff.value || 2);
-      // One correct answer's worth of damage (enemyMaxHp / requiredHits), and it can never
-      // bring the enemy below 1 HP — the finishing blow must come from answering (also fixes L-3).
+      // Shield break only, no HP damage: any HP damage here lowers the minimum number of
+      // correct answers per fight below 3 / 4 / 6 (normal / elite / boss). The stun it can
+      // trigger still goes through BATTLE_PERFORMANCE_CAP, so that floor holds.
       battle.scrollUsed = true;
-      const bonusDmg = Math.min(battle.enemyHp - 1, Math.max(1, Math.round(battle.enemyMaxHp / getRequiredHits(battle.enemy))));
-      battle.enemyHp = Math.max(1, battle.enemyHp - Math.max(0, bonusDmg));
+      const bonusDmg = 0;
       if (!battle.enemyStunned) {
         battle.enemyBreak = Math.max(0, battle.enemyBreak - bVal);
         if (battle.enemyBreak <= 0) {
@@ -1532,7 +1532,7 @@
       if (bonusDmg > 0) {
         setTimeout(() => spawnFloatingNumber('enemy', `-${bonusDmg}`, 'num-dmg'), 120);
       }
-      showToast(`📜 使用【${item.name}】，造成 ${bVal} 點破防與 ${Math.max(0, bonusDmg)} 點傷害！`, 'gold');
+      showToast(`📜 使用【${item.name}】，造成 ${bVal} 點破防！`, 'gold');
       checkBossPhaseTransition();
       if (battle.enemyHp <= 0) {
         autoSave();

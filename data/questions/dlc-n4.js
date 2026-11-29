@@ -589,15 +589,15 @@
       "tts": "日本語が話せますか。",
       "options": [
         "で",
-        "を",
+        "と",
         "に",
         "が"
       ],
       "answerIndex": 3,
       "kanaReading": "が",
       "correctDisplay": "が",
-      "wrongReason": "「で」「に」不能接在能力的對象後面。",
-      "explanation": "可能形的對象標準用「が」：「日本語が話せる」。",
+      "wrongReason": "「で」「と」「に」不能接在能力的對象後面。",
+      "explanation": "可能形的對象常用「が」：「日本語が話せる」（口語也常說「日本語を話せる」）。",
       "hint": "能力的對象→が。"
     },
     {
@@ -896,9 +896,9 @@
       "type": "conjugation",
       "typeLabel": "動詞活用",
       "promptZh": "請選出最適合填入空格的動詞形式。",
-      "promptJp": "<ruby>雨<rt>あめ</rt></ruby>が<span class=\"q-blank\">（　）</span>そうですね。<ruby>傘<rt>かさ</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていきましょう。",
-      "fullRubyJp": "<ruby>雨<rt>あめ</rt></ruby>が<span class=\"q-answer\"><ruby>降<rt>ふ</rt></ruby>り</span>そうですね。<ruby>傘<rt>かさ</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていきましょう。",
-      "tts": "雨が降りそうですね。傘を持っていきましょう。",
+      "promptJp": "<ruby>空<rt>そら</rt></ruby>が<ruby>暗<rt>くら</rt></ruby>くなってきました。<ruby>今<rt>いま</rt></ruby>にも<ruby>雨<rt>あめ</rt></ruby>が<span class=\"q-blank\">（　）</span>そうです。",
+      "fullRubyJp": "<ruby>空<rt>そら</rt></ruby>が<ruby>暗<rt>くら</rt></ruby>くなってきました。<ruby>今<rt>いま</rt></ruby>にも<ruby>雨<rt>あめ</rt></ruby>が<span class=\"q-answer\"><ruby>降<rt>ふ</rt></ruby>り</span>そうです。",
+      "tts": "空が暗くなってきました。今にも雨が降りそうです。",
       "options": [
         "<ruby>降<rt>ふ</rt></ruby>る",
         "<ruby>降<rt>ふ</rt></ruby>り",
