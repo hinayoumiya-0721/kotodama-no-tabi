@@ -2,11 +2,11 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>言霊の旅 宣傳影片產生器</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700&display=block">
+<title>言霊の旅 預告片產生器</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=block">
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
 <style>
-  body { margin: 0; background: #0b0a18; color: #c9bf9c; font: 14px/1.5 sans-serif; }
+  body { margin: 0; background: #000; color: #c9bf9c; font: 14px/1.5 sans-serif; }
   canvas { width: 960px; height: 540px; display: block; }
   #log { padding: 8px; white-space: pre-wrap; }
 </style>
@@ -16,116 +16,148 @@
 <div id="log"></div>
 <script>
 'use strict';
-/* 30 秒宣傳影片：canvas 逐格繪製 → WebCodecs H.264 + AAC → mp4-muxer → POST 到本機伺服器存檔。
- * ?t=秒數 只畫那一格；window.exportStills([...]) 輸出靜態檢查圖；window.renderVideo() 輸出影片。 */
+/* 30 秒預告片（128 BPM，16 小節）：canvas 逐格繪製 → WebCodecs H.264 + AAC → mp4-muxer → POST 存檔。
+ * ?t=秒數 只畫那一格；window.exportStills([...]) 輸出靜態圖；window.renderVideo() 輸出影片。
+ * 舊版（安靜風格）在 calm.html。 */
 const W = 1920, H = 1080, FPS = 30, DUR = 30;
+const BEAT = 60 / 128, BAR = BEAT * 4;           // 0.46875 s / 1.875 s
+const bar = (n) => n * BAR;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 const logEl = document.getElementById('log');
 const log = (m) => { logEl.textContent += m + '\n'; };
 
 const C = {
-  bg: '#100e26', panel: '#1d1a45', panel2: '#262158', border: '#4a4290', ink: '#0b0a18',
-  cream: '#f4ecd0', creamDk: '#c9bf9c', gold: '#f6c445', goldDk: '#a8741a',
-  green: '#5ec269', greenLt: '#a6e88a', cyan: '#8fd4ff', dim: '#8a83b8'
+  ink: '#05040c', night: '#0d0a22', gold: '#f6c445', goldLt: '#ffe9a3', goldDk: '#a8741a',
+  cream: '#f4ecd0', creamDk: '#c9bf9c', red: '#e8433a', redDk: '#5a0f14', cyan: '#8fd4ff', violet: '#8b6cff'
 };
 const PIX = '"DotGothic16"';
 const SANS = '"Noto Sans TC"';
 
-// ---------- helpers ----------
+// ---------- math ----------
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
-const ramp = (t, a, d) => smooth((t - a) / d);                       // 0→1 between a and a+d
-const life = (t, a, b, fi = 0.6, fo = 0.6) => Math.min(ramp(t, a, fi), 1 - ramp(t, b - fo, fo)); // scene alpha
+const ramp = (t, a, d) => smooth((t - a) / d);
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+const easeOutBack = (t) => { t = clamp(t); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const win = (t, a, b) => t >= a && t < b;
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const rng = (seed) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
 
-function text(str, x, y, { font = SANS, size = 40, weight = 500, color = C.cream, align = 'center', alpha = 1, base = 'alphabetic' } = {}) {
+// ---------- drawing helpers ----------
+function text(str, x, y, { font = SANS, size = 40, weight = 700, color = C.cream, align = 'center', alpha = 1, glow = 0, glowColor = color, spacing = 0, stroke = 0, strokeColor = C.ink } = {}) {
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.font = `${weight} ${size}px ${font}`;
-  ctx.fillStyle = color;
   ctx.textAlign = align;
-  ctx.textBaseline = base;
+  ctx.textBaseline = 'alphabetic';
+  if (spacing) ctx.letterSpacing = `${spacing}px`;
+  if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = strokeColor; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y); }
+  if (glow) { ctx.shadowColor = glowColor; ctx.shadowBlur = glow; }
+  ctx.fillStyle = color;
   ctx.fillText(str, x, y);
+  if (glow) { ctx.shadowBlur = glow * 0.4; ctx.fillText(str, x, y); }
   ctx.restore();
 }
-
-// Pixel window: ink outline, border, inner panel
-function panel(x, y, w, h, { fill = C.panel, border = C.border, alpha = 1 } = {}) {
+// RGB-split glitch text
+function glitchText(str, x, y, opts, amount) {
+  if (amount > 0.01) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    text(str, x - amount * 14, y, { ...opts, color: '#ff2a4a', glow: 0, alpha: (opts.alpha ?? 1) * 0.7 });
+    text(str, x + amount * 14, y, { ...opts, color: '#2ad4ff', glow: 0, alpha: (opts.alpha ?? 1) * 0.7 });
+    ctx.restore();
+  }
+  text(str, x, y, opts);
+}
+function fill(color, alpha = 1) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function vignette(k = 0.75) {
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${k})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function letterbox(h) {
+  if (h <= 0) return;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, h); ctx.fillRect(0, H - h, W, h);
+}
+function rays(cx, cy, t, color, alpha, n = 14, len = 1400) {
   if (alpha <= 0) return;
   ctx.save();
-  ctx.globalAlpha *= alpha;
-  ctx.fillStyle = C.ink; ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
-  ctx.fillStyle = border; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
-  ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(x, y, w, 3);
+  ctx.translate(cx, cy); ctx.rotate(t * 0.12);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, w = 0.05 + 0.04 * hash(i);
+    const g = ctx.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+    g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = alpha * (0.5 + 0.5 * hash(i + 9));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(a - w) * len, Math.sin(a - w) * len);
+    ctx.lineTo(Math.cos(a + w) * len, Math.sin(a + w) * len);
+    ctx.closePath(); ctx.fill();
+  }
   ctx.restore();
 }
-
-// Ruby line. segs: [base, ruby?] or { blank: true, answer?: 'に', answerAlpha }
-function rubyLine(segs, cx, y, size, { color = C.cream, alpha = 1 } = {}) {
+function ring(cx, cy, r, width, color, alpha) {
+  if (alpha <= 0 || r <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width;
+  ctx.shadowColor = color; ctx.shadowBlur = 30;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function speedLines(cx, cy, t, alpha, color = 'rgba(255,255,255,0.9)') {
   if (alpha <= 0) return;
-  const rs = Math.round(size * 0.42);
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  const items = segs.map((s) => {
-    if (s.blank) {
-      ctx.font = `400 ${size}px ${PIX}`;
-      return { s, w: ctx.measureText('（　）').width };
-    }
-    ctx.font = `400 ${size}px ${PIX}`;
-    const bw = ctx.measureText(s[0]).width;
-    ctx.font = `400 ${rs}px ${PIX}`;
-    const rw = s[1] ? ctx.measureText(s[1]).width : 0;
-    return { s, w: Math.max(bw, rw), bw };
-  });
-  const total = items.reduce((a, b) => a + b.w, 0);
-  let x = cx - total / 2;
-  items.forEach(({ s, w, bw }) => {
-    if (s.blank) {
-      ctx.font = `400 ${size}px ${PIX}`;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      const a = s.answerAlpha || 0;
-      ctx.fillStyle = C.dim;
-      ctx.globalAlpha = alpha * (1 - a);
-      ctx.fillText('（　）', x, y);
-      ctx.globalAlpha = alpha * a;
-      ctx.fillStyle = C.greenLt;
-      ctx.textAlign = 'center';
-      ctx.fillText(s.answer || '', x + w / 2, y);
-      ctx.globalAlpha = alpha;
-      if (a > 0) { ctx.fillStyle = C.green; ctx.globalAlpha = alpha * a; ctx.fillRect(x + w / 2 - size * 0.45, y + 10, size * 0.9, 4); ctx.globalAlpha = alpha; }
-    } else {
-      ctx.textBaseline = 'alphabetic';
-      ctx.font = `400 ${size}px ${PIX}`;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = s[2] || color;
-      ctx.fillText(s[0], x + w / 2, y);
-      if (s[1]) {
-        ctx.font = `400 ${rs}px ${PIX}`;
-        ctx.fillStyle = C.creamDk;
-        ctx.fillText(s[1], x + w / 2, y - size * 0.98);
-      }
-    }
-    x += w;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+  for (let i = 0; i < 60; i++) {
+    const a = hash(i * 3.1 + Math.floor(t * 20)) * Math.PI * 2;
+    const r0 = 380 + hash(i + Math.floor(t * 20)) * 300, len = 300 + hash(i * 7) * 500, w = 2 + hash(i * 5) * 6;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.fillRect(r0, -w / 2, len, w);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// Embers / star dust rising
+const EMBERS = (() => { const r = rng(42); return Array.from({ length: 120 }, () => ({ x: r() * W, y: r() * H, v: 30 + r() * 90, s: 2 + Math.floor(r() * 3) * 2, p: r() * 6.28, d: r() * 40 })); })();
+function embers(t, color, alpha, speed = 1) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  EMBERS.forEach((e) => {
+    const y = ((e.y - t * e.v * speed) % H + H) % H;
+    const x = e.x + Math.sin(t * 0.9 + e.p) * e.d;
+    ctx.globalAlpha = alpha * (0.35 + 0.65 * Math.abs(Math.sin(t * 2 + e.p)));
+    ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), e.s, e.s);
   });
   ctx.restore();
+}
+function shakeAt(t, hits, power = 26, len = 0.3) {
+  let dx = 0, dy = 0;
+  hits.forEach((h) => {
+    const s = t - h;
+    if (s >= 0 && s < len) { const k = (1 - s / len) * power; dx += Math.sin(s * 90) * k; dy += Math.cos(s * 77) * k * 0.7; }
+  });
+  return [dx, dy];
+}
+function flashAt(t, hits, len = 0.18, max = 0.9) {
+  let a = 0;
+  hits.forEach((h) => { const s = t - h; if (s >= 0 && s < len) a = Math.max(a, max * (1 - s / len)); });
+  return a;
 }
 
 // ---------- assets ----------
 const IMG_SRC = {
-  slime: '../assets/monsters/en_r1_slime.webp',
-  guide: '../assets/portraits/npc_guide.png',
-  sword: '../assets/portraits/hero_swordsman.webp',
-  bard: '../assets/portraits/hero_bard.webp',
-  kabuki: '../assets/monsters/boss_r3_kabuki.webp',
-  wisp: '../assets/monsters/en_r2_wisp.webp',
-  iSword: '../assets/icons/sword.svg',
-  iStar: '../assets/icons/star.svg',
-  iSpeaker: '../assets/icons/speaker.svg'
+  b1: '../assets/monsters/boss_r1_golem.webp', b2: '../assets/monsters/boss_r2_knight.webp',
+  b3: '../assets/monsters/boss_r3_kabuki.webp', b4: '../assets/monsters/boss_r4_serpent.webp',
+  b5: '../assets/monsters/boss_r5_chancellor.webp', b6: '../assets/monsters/boss_r6_overlord.webp',
+  b7: '../assets/monsters/boss_r7_astralis.webp',
+  sword: '../assets/portraits/hero_swordsman.webp', scholar: '../assets/portraits/hero_scholar.webp',
+  bard: '../assets/portraits/hero_bard.webp', guide: '../assets/portraits/npc_guide.png',
+  qr: '../presentation/assets/qr-game.svg'
 };
-const IMG = {};
-let SLIME_WHITE = null; // white silhouette for the hit flash
+const IMG = {}, WHITE = {};
 function loadImages() {
   return Promise.all(Object.entries(IMG_SRC).map(([k, src]) => new Promise((res, rej) => {
     const im = new Image();
@@ -134,426 +166,754 @@ function loadImages() {
     im.src = src;
   })));
 }
-function img(key, x, y, size, { alpha = 1, smoothing = true } = {}) {
+function tinted(key, color) {
+  const id = key + color;
+  if (WHITE[id]) return WHITE[id];
+  const oc = document.createElement('canvas'); oc.width = oc.height = 512;
+  const g = oc.getContext('2d');
+  g.drawImage(IMG[key], 0, 0, 512, 512);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 512, 512);
+  return (WHITE[id] = oc);
+}
+// Draw a 512 sprite centred at (cx, bottom) with size, optional flip / white flash / glow
+function sprite(key, cx, bottom, size, { alpha = 1, flip = false, white = 0, glow = 0, glowColor = '#fff', filter = '' } = {}) {
   if (alpha <= 0 || !IMG[key]) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.imageSmoothingEnabled = smoothing;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(IMG[key], x, y, size, size);
+  ctx.translate(cx, bottom);
+  if (flip) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (glow) { ctx.shadowColor = glowColor; ctx.shadowBlur = glow; }
+  if (filter) ctx.filter = filter;
+  ctx.drawImage(IMG[key], -size / 2, -size, size, size);
+  ctx.filter = 'none'; ctx.shadowBlur = 0;
+  if (white > 0) { ctx.globalAlpha *= white; ctx.drawImage(tinted(key, '#ffffff'), -size / 2, -size, size, size); }
   ctx.restore();
 }
 
-// ---------- background ----------
-const STARS = (() => {
-  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  return Array.from({ length: 70 }, () => ({ x: r() * W, y: r() * H * 0.92, p: r() * 6.28, z: r() < 0.25 ? 4 : 2 }));
-})();
-function background(t) {
-  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, 'rgba(40,34,96,0.0)'); g.addColorStop(1, 'rgba(40,34,96,0.35)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  STARS.forEach((s) => {
-    ctx.globalAlpha = 0.18 + 0.14 * Math.sin(t * 0.7 + s.p);
-    ctx.fillStyle = C.cream;
-    ctx.fillRect(Math.round(s.x), Math.round(s.y), s.z, s.z);
-  });
-  ctx.globalAlpha = 1;
-}
-
-// ---------- scenes ----------
-const LINE1 = [['大', 'おお'], ['きな'], ['荷物', 'にもつ'], ['はフロント'], { blank: true, answer: 'に' }, ['預', 'あず'], ['けてから、']];
-const LINE2 = [['町', 'まち'], ['を'], ['散歩', 'さんぽ'], ['しましょう。']];
-
-function caption(str, t, a, b) {
-  text(str, W / 2, 960, { size: 50, weight: 500, color: C.cream, alpha: life(t, a, b, 0.7, 0.6) });
-}
-
-function sceneTitle(t) {
-  const A = life(t, 0, 4.2, 0.01, 0.6);
-  if (A <= 0) return;
-  ctx.save(); ctx.globalAlpha = A;
-  const rise = (a) => 16 * (1 - ramp(t, a, 1.0));
-  text('ことだまのたび', W / 2, 395 + rise(0.5), { font: PIX, size: 40, weight: 400, color: C.creamDk, alpha: ramp(t, 0.5, 0.9) });
-  text('言霊の旅', W / 2, 548 + rise(0.7), { font: PIX, size: 150, weight: 400, color: C.cream, alpha: ramp(t, 0.7, 1.0) });
-  const lw = 440 * smooth((t - 1.5) / 0.8);
-  ctx.fillStyle = C.goldDk; ctx.fillRect(W / 2 - lw / 2, 598, lw, 4);
-  text('邊冒險，邊學日文。', W / 2, 690, { size: 46, weight: 500, color: C.creamDk, alpha: ramp(t, 2.0, 0.8) });
-  ctx.restore();
-}
-
-function sceneBattle(t) {
-  const A = life(t, 4.2, 10.4);
-  if (A <= 0) return;
-  ctx.save(); ctx.globalAlpha = A;
-  // Monster + HP (shake, squash and white flash on impact)
-  const since = t - IMPACT;
-  const shake = since > 0 && since < 0.35 ? Math.sin(since * 70) * 11 * (1 - since / 0.35) : 0;
-  const squash = since > 0 && since < 0.2 ? 0.06 * Math.sin((since / 0.2) * Math.PI) : 0;
-  const fy = Math.sin(t * 1.6) * 6;
-  const mx = 250 + shake, mSize = 440;
-  const my = 250 + fy + mSize * squash;
+// ---------- shared title block ----------
+function titleBlock(cx, cy, scale, t, alpha) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha *= alpha;
+  ctx.translate(cx, cy); ctx.scale(scale, scale);
+  text('ことだまのたび', 0, -150, { font: PIX, size: 46, weight: 400, color: C.goldLt, spacing: 18, glow: 18, glowColor: C.gold });
+  // Gold gradient title with dark outline and glow
   ctx.save();
-  ctx.translate(mx + mSize / 2, my + mSize);
-  ctx.scale(1 + squash * 0.6, 1 - squash);
-  img('slime', -mSize / 2, -mSize, mSize);
-  if (since > 0 && since < 0.2 && SLIME_WHITE) {
-    ctx.globalAlpha *= 0.85 * (1 - since / 0.2);
-    ctx.drawImage(SLIME_WHITE, -mSize / 2, -mSize, mSize, mSize);
-  }
+  ctx.font = `400 230px ${PIX}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 18; ctx.strokeStyle = '#1a0d04'; ctx.lineJoin = 'round';
+  ctx.strokeText('言霊の旅', 0, 60);
+  const g = ctx.createLinearGradient(0, -130, 0, 60);
+  g.addColorStop(0, '#fff6d2'); g.addColorStop(0.45, C.gold); g.addColorStop(1, '#b86d12');
+  ctx.shadowColor = 'rgba(246,196,69,0.8)'; ctx.shadowBlur = 50;
+  ctx.fillStyle = g; ctx.fillText('言霊の旅', 0, 60);
+  ctx.shadowBlur = 0;
+  // moving shine
+  const sx = ((t * 700) % 2400) - 1200;
+  ctx.globalCompositeOperation = 'lighter';
+  const sg = ctx.createLinearGradient(sx - 120, 0, sx + 120, 0);
+  sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sg; ctx.fillText('言霊の旅', 0, 60);
   ctx.restore();
-  const hp = 1 - 0.25 * smooth(since / 0.12);
-  const lag = 1 - 0.25 * smooth((since - 0.35) / 0.5);
-  panel(290, 720, 360, 18, { fill: '#2a1414', border: C.border });
-  ctx.fillStyle = 'rgba(244,236,208,0.55)'; ctx.fillRect(290, 720, 360 * lag, 18);
-  ctx.fillStyle = '#e8543c'; ctx.fillRect(290, 720, 360 * hp, 18);
-  text('HP', 270, 737, { font: PIX, size: 24, weight: 400, color: C.creamDk, align: 'right' });
-  // Question card
-  const cx = 840, cy = 210, cw = 860, ch = 540;
-  panel(cx, cy, cw, ch);
-  text('助詞辨析 ・ N4', cx + 40, cy + 62, { size: 28, weight: 500, color: C.gold, align: 'left' });
-  text('請選出最適合填入空格的助詞。', cx + cw - 40, cy + 62, { size: 26, weight: 400, color: C.dim, align: 'right' });
-  const ans = ramp(t, 7.45, 0.35);
-  const l1 = LINE1.map((s) => (s.blank ? { ...s, answerAlpha: ans } : s));
-  rubyLine(l1, cx + cw / 2, cy + 190, 42);
-  rubyLine(LINE2, cx + cw / 2, cy + 280, 42);
-  // Options 2x2
-  const opts = ['に', 'で', 'を', 'から'];
-  const L = ['A', 'B', 'C', 'D'];
-  opts.forEach((o, i) => {
-    const ox = cx + 40 + (i % 2) * 400, oy = cy + 340 + Math.floor(i / 2) * 92;
-    const ok = i === 0 ? ans : 0;
-    panel(ox, oy, 380, 72, { fill: C.panel2, border: ok > 0.5 ? C.green : C.border });
-    if (ok > 0) { ctx.fillStyle = `rgba(94,194,105,${0.16 * ok})`; ctx.fillRect(ox, oy, 380, 72); }
-    text(L[i], ox + 36, oy + 48, { font: PIX, size: 28, weight: 400, color: C.gold, align: 'center' });
-    text(o, ox + 190, oy + 50, { font: PIX, size: 38, weight: 400, color: C.cream });
-  });
-  // Selection cursor (blinks softly, then settles on A)
-  const cur = ramp(t, 6.3, 0.4) * (t < 7.45 ? (0.55 + 0.45 * Math.sin(t * 7)) : 1);
-  text('▶', cx + 22, cy + 390, { font: PIX, size: 26, weight: 400, color: C.cream, alpha: cur, align: 'center' });
-  battleFx(t, cx + 230, cy + 376);
+  text('KOTODAMA  NO  TABI', 0, 140, { size: 34, weight: 700, color: C.creamDk, spacing: 14 });
   ctx.restore();
-  caption('選對日文，就是攻擊。', t, 4.9, 10.4);
 }
 
-// ---- battle animation: the chosen word flies at the monster as a 言霊 and bursts on impact ----
-const LAUNCH = 7.62, IMPACT = 8.05;
-const TARGET = { x: 470, y: 455 };
-function flightPos(p, sx, sy) {
-  const cx1 = 800, cy1 = 210; // arc control point
-  const u = 1 - p;
-  return { x: u * u * sx + 2 * u * p * cx1 + p * p * TARGET.x, y: u * u * sy + 2 * u * p * cy1 + p * p * TARGET.y };
+// ================= SCENES =================
+// 1. Cold open (bars 0–1): silence of the Demon King
+function sceneCold(t) {
+  if (!win(t, 0, bar(2))) return;
+  fill(C.ink);
+  const push = 1 + t * 0.035;
+  const a = ramp(t, 0.2, 1.6) * (1 - ramp(t, 3.3, 0.45));
+  ctx.save();
+  ctx.translate(W / 2 + 470, H / 2 + 60); ctx.scale(push, push);
+  // red aura + dark silhouette
+  const g = ctx.createRadialGradient(0, -120, 40, 0, -120, 620);
+  g.addColorStop(0, `rgba(232,67,58,${0.35 * a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(-900, -900, 1800, 1800);
+  sprite('b6', 0, 400, 800, { alpha: a, filter: 'brightness(0.45) saturate(1.3)', glow: 60, glowColor: 'rgba(232,67,58,0.9)' });
+  ctx.restore();
+  embers(t, '#ff5a4a', 0.5 * a, 0.6);
+  // Type-on line with glitch
+  const line = '言葉が、奪われた。';
+  const n = Math.floor(clamp((t - 0.5) / 1.1) * line.length);
+  const gl = (win(t, 1.6, 1.75) || win(t, 2.9, 3.0) || t > 3.35) ? 1 : 0;
+  const ta = 1 - ramp(t, 3.35, 0.3);
+  glitchText(line.slice(0, n), 160, 500, { font: PIX, size: 104, weight: 400, color: C.cream, align: 'left', glow: 24, glowColor: 'rgba(255,90,74,0.7)', alpha: ta }, gl);
+  text('這個世界的語言，正在被「沉默」吞噬。', 164, 600, { size: 40, weight: 500, color: C.creamDk, align: 'left', alpha: ramp(t, 1.7, 0.5) * ta });
+  // scanlines
+  ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#000';
+  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 2);
+  ctx.restore();
+  vignette(0.85);
+  letterbox(120);
+  fill('#ffffff', ramp(t, 3.45, 0.3) * 0.9);
 }
-const SPARKS = Array.from({ length: 14 }, (_, i) => ({ a: (i / 14) * Math.PI * 2 + (i % 3) * 0.17, v: 300 + (i * 53) % 220, c: i % 2 ? C.gold : C.cream }));
-function battleFx(t, sx, sy) {
-  // Flight
-  if (t >= LAUNCH && t < IMPACT) {
-    const p = smooth((t - LAUNCH) / (IMPACT - LAUNCH));
-    for (let k = 6; k >= 1; k--) {
-      const q = clamp(p - k * 0.045);
-      if (q <= 0) continue;
-      const tp = flightPos(q, sx, sy);
-      ctx.globalAlpha = 0.5 * (1 - k / 7);
-      ctx.fillStyle = C.gold;
-      const s = 12 - k;
-      ctx.fillRect(Math.round(tp.x - s / 2), Math.round(tp.y - s / 2), s, s);
+
+// 2. Boss montage (bars 2–3): one guardian per beat
+const BOSSES = [
+  { k: 'b1', ch: '第一章', reg: '始まりの町', name: '石碑巨像・初音守', col: '#e0892f' },
+  { k: 'b2', ch: '第二章', reg: '基礎の領地', name: '助詞鐵騎・繋ぎの騎士', col: '#4f7fd6' },
+  { k: 'b3', ch: '第三章', reg: '日常の都', name: '千面歌舞伎・活用幻師', col: '#e8433a' },
+  { k: 'b4', ch: '第四章', reg: '文脈の峡谷', name: '文脈大蛇・言の葉の龍', col: '#9a5cf0' },
+  { k: 'b5', ch: '第五章', reg: '思索の城塞', name: '思索宰相・敬語の審判者', col: '#2fb5a3' },
+  { k: 'b6', ch: '終章', reg: '言霊の聖域', name: '沈默魔王・無言の覇者', col: '#c21f3a' },
+  { k: 'b7', ch: '外傳', reg: '星詠みの離宮', name: '星詠みの大賢者・アストラリス', col: '#d9a72a' }
+];
+function sceneMontage(t) {
+  const t0 = bar(2);
+  if (!win(t, t0, bar(4))) return;
+  const k = Math.floor((t - t0) / BEAT);
+  const s = t - t0 - k * BEAT;               // time since this beat
+  fill(C.ink);
+  if (k >= 7) { // build into the title: text slams per 8th note
+    const words = ['七つの聖域', '七つの試練'];
+    const h = s < BEAT / 2 ? 0 : 1;
+    rays(W / 2, H / 2, t, 'rgba(246,196,69,0.5)', 0.6 * (s / BEAT));
+    text(words[h], W / 2, H / 2 + 50, { font: PIX, size: 150 + s * 120, weight: 400, color: C.goldLt, glow: 40, glowColor: C.gold });
+    fill('#ffffff', ramp(t, bar(4) - 0.12, 0.12));
+    return;
+  }
+  const b = BOSSES[k];
+  const side = k % 2 === 0 ? 1 : -1;        // boss on the right for even beats
+  const [dx, dy] = shakeAt(s, [0], 30, 0.25);
+  ctx.save(); ctx.translate(dx, dy);
+  // colored diagonal band
+  const slide = easeOut(s / 0.16);
+  ctx.save();
+  ctx.translate(W / 2, H / 2); ctx.rotate(-0.18 * side);
+  const bg = ctx.createLinearGradient(-W, 0, W, 0);
+  bg.addColorStop(0, '#000'); bg.addColorStop(0.5, b.col); bg.addColorStop(1, '#000');
+  ctx.globalAlpha = 0.55; ctx.fillStyle = bg;
+  ctx.fillRect(-W, -230 + (1 - slide) * 400 * side, W * 2, 460);
+  ctx.globalAlpha = 1; ctx.fillStyle = b.col;
+  ctx.fillRect(-W, -238 + (1 - slide) * 400 * side, W * 2, 8);
+  ctx.fillRect(-W, 230 + (1 - slide) * 400 * side, W * 2, 8);
+  ctx.restore();
+  speedLines(W / 2, H / 2, t, 0.25 * (1 - s / BEAT));
+  // boss sprite slams in
+  const sc = 1.25 - 0.25 * easeOutBack(s / 0.14) + s * 0.08;
+  const bx = W / 2 + side * 430, size = 860 * sc;
+  sprite(b.k, bx, H / 2 + size * 0.52, size, { flip: false, white: 1 - clamp(s / 0.1), glow: 40, glowColor: b.col });
+  // labels on the other side
+  const tx = W / 2 - side * 420, al = side > 0 ? 'center' : 'center';
+  const tin = easeOut((s - 0.03) / 0.14);
+  text(b.ch, tx, 400 - (1 - tin) * 40, { font: PIX, size: 52, weight: 400, color: b.col, align: al, alpha: tin, stroke: 8 });
+  text(b.reg, tx, 540 - (1 - tin) * 20, { font: PIX, size: 118, weight: 400, color: C.cream, align: al, alpha: tin, stroke: 12, glow: 24, glowColor: b.col });
+  text(b.name, tx, 630, { size: 40, weight: 700, color: C.creamDk, align: al, alpha: easeOut((s - 0.08) / 0.14), stroke: 6 });
+  ctx.restore();
+  vignette(0.7);
+  letterbox(90);
+  fill('#ffffff', flashAt(s, [0], 0.09, 0.85));
+}
+
+// 3. Title drop (bars 4–5)
+function sceneTitle(t) {
+  const t0 = bar(4);
+  if (!win(t, t0, bar(6))) return;
+  const s = t - t0;
+  fill(C.night);
+  const g = ctx.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, 1100);
+  g.addColorStop(0, '#3a2a6e'); g.addColorStop(1, C.ink);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  rays(W / 2, H / 2 - 40, t, 'rgba(246,196,69,0.55)', 0.7);
+  embers(t, C.goldLt, 0.8, 1.2);
+  ring(W / 2, H / 2 - 40, easeOut(s / 0.9) * 1300, 26 * (1 - clamp(s / 0.9)), C.goldLt, 1 - clamp(s / 0.9));
+  ring(W / 2, H / 2 - 40, easeOut((s - 0.12) / 1.2) * 1100, 10, C.cyan, 0.7 * (1 - clamp((s - 0.12) / 1.2)));
+  const [dx, dy] = shakeAt(s, [0], 34, 0.45);
+  const sc = 1.35 - 0.35 * easeOutBack(s / 0.35);
+  titleBlock(W / 2 + dx, H / 2 + dy - 20, sc, t, 1);
+  const tag = easeOut((s - 1.4) / 0.4);
+  text('答對日文，才能戰鬥。', W / 2, 860 + (1 - tag) * 30, { size: 58, weight: 900, color: C.cream, alpha: tag, stroke: 10, glow: 20, glowColor: 'rgba(143,212,255,0.6)' });
+  vignette(0.6);
+  fill('#ffffff', flashAt(s, [0], 0.22, 1));
+}
+
+// 4. Battle (bars 6–9)
+const Q = { // real question from the bank (q_r2_01)
+  pre: [['実家', 'じっか'], ['から'], ['荷物', 'にもつ'], ['が']], target: ['届', 'き'], post: [['ました。']],
+  opts: ['ととき', 'とどき', 'つづき', 'ひらき'], ans: 1
+};
+const B_PICK = bar(7) - BEAT;               // answer locks in
+const HITS = [bar(7), bar(7) + BEAT, bar(7) + BEAT * 2, bar(7) + BEAT * 3];
+const BREAK = bar(8);
+const KILL = bar(9);
+function rubyRun(segs, x, y, size, color) {
+  const rs = Math.round(size * 0.42);
+  segs.forEach((sg) => {
+    ctx.font = `400 ${size}px ${PIX}`; const bw = ctx.measureText(sg[0]).width;
+    ctx.font = `400 ${rs}px ${PIX}`; const rw = sg[1] ? ctx.measureText(sg[1]).width : 0;
+    const w = Math.max(bw, rw);
+    text(sg[0], x + w / 2, y, { font: PIX, size, weight: 400, color: sg[2] || color });
+    if (sg[1]) text(sg[1], x + w / 2, y - size * 0.98, { font: PIX, size: rs, weight: 400, color: C.creamDk });
+    x += w;
+  });
+  return x;
+}
+function measureRuby(segs, size) {
+  const rs = Math.round(size * 0.42); let w = 0;
+  segs.forEach((sg) => { ctx.font = `400 ${size}px ${PIX}`; const bw = ctx.measureText(sg[0]).width; ctx.font = `400 ${rs}px ${PIX}`; const rw = sg[1] ? ctx.measureText(sg[1]).width : 0; w += Math.max(bw, rw); });
+  return w;
+}
+function slash(cx, cy, s, angle, color) {
+  if (s < 0 || s > 0.42) return;
+  const p = easeOut(s / 0.1), fade = 1 - clamp((s - 0.12) / 0.3);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = fade;
+  const len = 1100 * p, x0 = -550;
+  // wide crescent blade trail
+  const g = ctx.createLinearGradient(x0, 0, x0 + len, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.6, color); g.addColorStop(1, '#ffffff');
+  ctx.fillStyle = g; ctx.shadowColor = color; ctx.shadowBlur = 50;
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.quadraticCurveTo(x0 + len / 2, -150, x0 + len, 0); ctx.quadraticCurveTo(x0 + len / 2, -60, x0, 0); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.quadraticCurveTo(x0 + len / 2, -110, x0 + len, 0); ctx.quadraticCurveTo(x0 + len / 2, -92, x0, 0); ctx.fill();
+  ctx.restore();
+  // impact star + sparks at the contact point
+  const q = clamp((s - 0.04) / 0.35);
+  if (s > 0.04) {
+    ctx.save(); ctx.translate(cx, cy - 40); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 1 - q;
+    const st = 260 * (1 - q * 0.5);
+    ctx.fillStyle = '#ffffff'; ctx.shadowColor = color; ctx.shadowBlur = 40;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + angle, r = i % 2 ? st * 0.18 : st; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = color;
+    for (let i = 0; i < 18; i++) {
+      const a = hash(i + angle * 10) * Math.PI * 2, d = easeOut(q) * (160 + hash(i * 3 + angle) * 260);
+      const sz = 10 * (1 - q) + 2;
+      ctx.fillRect(Math.cos(a) * d - sz / 2, Math.sin(a) * d - sz / 2, sz, sz);
     }
-    const pos = flightPos(p, sx, sy);
-    ctx.globalAlpha = 1;
-    ctx.save();
-    ctx.shadowColor = 'rgba(246,196,69,0.75)';
-    ctx.shadowBlur = 22;
-    text('に', pos.x, pos.y, { font: PIX, size: 64 + 18 * Math.sin(p * Math.PI), weight: 400, color: C.cream, base: 'middle' });
     ctx.restore();
   }
-  const since = t - IMPACT;
-  if (since < 0) return;
-  // Pixel sparks
-  if (since < 0.55) {
-    SPARKS.forEach((s) => {
-      const d = s.v * since * (1 - since * 0.6);
-      const size = Math.max(3, 14 * (1 - since / 0.55));
-      ctx.globalAlpha = 1 - since / 0.55;
-      ctx.fillStyle = s.c;
-      ctx.fillRect(Math.round(TARGET.x + Math.cos(s.a) * d - size / 2), Math.round(TARGET.y + Math.sin(s.a) * d - size / 2), size, size);
+}
+function dmgNumber(str, x, y, s, color, size = 120) {
+  if (s < 0 || s > 0.9) return;
+  const pop = easeOutBack(s / 0.16), up = s * 120, a = 1 - ramp(s, 0.6, 0.3);
+  ctx.save(); ctx.translate(x, y - up); ctx.scale(pop, pop);
+  text(str, 0, 0, { font: PIX, size, weight: 400, color, stroke: 14, alpha: a, glow: 20, glowColor: color });
+  ctx.restore();
+}
+function sceneBattle(t) {
+  const t0 = bar(6);
+  if (!win(t, t0, bar(10))) return;
+  const s = t - t0;
+  // backdrop: dark crimson stage with moving diagonal stripes
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1a0c26'); g.addColorStop(1, '#3a0f1c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.07; ctx.fillStyle = '#fff';
+  for (let i = -10; i < 30; i++) { const x = i * 120 + ((t * 160) % 120); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 50, 0); ctx.lineTo(x - 250, H); ctx.lineTo(x - 300, H); ctx.fill(); }
+  ctx.restore();
+  // floor
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 720, W, 360);
+  embers(t, '#ff8a5a', 0.35, 0.8);
+
+  const allHits = [...HITS, BREAK];
+  const [dx, dy] = shakeAt(t, allHits, 30, 0.3);
+  const zoom = win(t, BREAK, BREAK + 0.9) ? 1 + 0.08 * Math.sin(clamp((t - BREAK) / 0.9) * Math.PI) : 1;
+  ctx.save();
+  ctx.translate(W / 2 + dx, H / 2 + dy); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
+
+  // hero dash toward the boss on each hit
+  let heroX = 470;
+  HITS.forEach((h) => { const q = t - h; if (q > -0.08 && q < 0.25) heroX = 470 + 330 * Math.sin(clamp((q + 0.08) / 0.33) * Math.PI); });
+  const heroIn = easeOut(s / 0.35);
+  const bob = Math.sin(t * 3) * 6;
+  const bossDead = clamp((t - KILL) / 1.2);
+  // boss
+  const bossWhite = flashAt(t, allHits, 0.14, 1);
+  const bossX = 1420 + (1 - heroIn) * 300;
+  if (t < KILL) {
+    sprite('b3', bossX, 820 + bob, 720, { white: bossWhite, glow: 30, glowColor: 'rgba(232,67,58,0.8)' });
+  } else { // disintegrate into rising strips
+    const strips = 32;
+    for (let i = 0; i < strips; i++) {
+      const delay = hash(i) * 0.5, q = clamp((t - KILL - delay) / 0.7);
+      ctx.save(); ctx.globalAlpha = 1 - q;
+      ctx.beginPath(); ctx.rect(bossX - 360 + i * (720 / strips), 0, 720 / strips + 1, H); ctx.clip();
+      ctx.translate(0, -q * 260);
+      sprite('b3', bossX, 820, 720, { white: Math.min(1, q * 3) });
+      ctx.restore();
+    }
+  }
+  sprite('sword', heroX - (1 - heroIn) * 300, 860 - bob * 0.5, 560, { alpha: 1 - 0.8 * ramp(t, KILL + 0.1, 0.35), glow: 24, glowColor: 'rgba(143,212,255,0.7)' });
+
+  // slashes + numbers
+  const cols = ['#8fd4ff', '#ffe9a3', '#8fd4ff', '#ffffff'];
+  HITS.forEach((h, i) => slash(1420, 520, t - h, [-0.35, 0.3, -0.1, 0.5][i], cols[i]));
+  slash(1420, 520, t - BREAK, -0.6, '#f6c445'); slash(1420, 520, t - BREAK - 0.05, 0.6, '#f6c445');
+  dmgNumber('482', 1600, 470, t - HITS[0], C.cream);
+  dmgNumber('517', 1330, 430, t - HITS[1], C.cream);
+  dmgNumber('563', 1640, 400, t - HITS[2], C.cream);
+  dmgNumber('1,280', 1450, 420, t - HITS[3], C.gold, 150);
+  // combo counter
+  const combo = HITS.filter((h) => t >= h).length;
+  if (combo >= 2 && t < KILL) {
+    const q = t - HITS[combo - 1];
+    const pop = 1 + 0.35 * (1 - clamp(q / 0.15));
+    ctx.save(); ctx.translate(300, 300); ctx.scale(pop, pop); ctx.rotate(-0.08);
+    text(`${combo}`, 0, 0, { font: PIX, size: 170, weight: 400, color: C.gold, stroke: 16, glow: 30, glowColor: C.gold });
+    text('COMBO', 0, 70, { size: 54, weight: 900, color: C.cream, stroke: 10, spacing: 8 });
+    ctx.restore();
+  }
+  // boss HP bar
+  if (t < KILL + 0.4) {
+    const hp = 1 - [0, 0.12, 0.26, 0.42, 0.72].reduce((acc, v, i) => (t >= [-1, ...HITS][i] ? v : acc), 0) - (t >= BREAK ? 0.28 : 0);
+    const bx = 1150, by = 140, bw = 560;
+    ctx.fillStyle = '#000'; ctx.fillRect(bx - 6, by - 6, bw + 12, 36);
+    ctx.fillStyle = '#3a1010'; ctx.fillRect(bx, by, bw, 24);
+    ctx.fillStyle = C.red; ctx.fillRect(bx, by, bw * Math.max(0, hp), 24);
+    text('千面歌舞伎・活用幻師', bx, by - 18, { size: 32, weight: 700, color: C.cream, align: 'left', stroke: 6 });
+    // break gauge diamonds
+    for (let i = 0; i < 5; i++) {
+      const on = t < BREAK ? (i < Math.max(0, 5 - combo)) : false;
+      const x = bx + 20 + i * 44, y = by + 62;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#000'; ctx.fillRect(-14, -14, 28, 28);
+      ctx.fillStyle = on ? C.cyan : '#2b2440'; ctx.fillRect(-10, -10, 20, 20);
+      ctx.restore();
+    }
+  }
+  ctx.restore(); // end shake/zoom
+
+  // Question window (bars 6 → pick) — slides down out after the pick
+  const qIn = easeOut((s - 0.1) / 0.35), qOut = ramp(t, B_PICK + 0.35, 0.25);
+  if (qIn > 0 && qOut < 1) {
+    ctx.save(); ctx.translate(0, (1 - qIn) * 300 + qOut * 420);
+    const x = 260, y = 620, w = 1400, h = 400;
+    ctx.fillStyle = 'rgba(5,4,12,0.92)'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = C.gold; ctx.fillRect(x, y, w, 6);
+    text('漢字讀音 ・ N4', x + 40, y + 62, { size: 30, weight: 700, color: C.gold, align: 'left' });
+    text('請選出畫線漢字的正確讀音', x + w - 40, y + 62, { size: 28, weight: 500, color: C.creamDk, align: 'right' });
+    const size = 64, full = [...Q.pre, [Q.target[0] + Q.target[1]], ...Q.post];
+    let lx = x + w / 2 - measureRuby(full, size) / 2;
+    lx = rubyRun(Q.pre, lx, y + 180, size, C.cream);
+    const tw = measureRuby([[Q.target[0] + Q.target[1]]], size);
+    // Target word: marker highlight + thick pulsing underline so the tested word reads instantly
+    const pulse = 0.75 + 0.25 * Math.sin(t * 9);
+    ctx.fillStyle = `rgba(246,196,69,${0.32 * pulse})`; ctx.fillRect(lx - 10, y + 112, tw + 20, 92);
+    rubyRun([[Q.target[0] + Q.target[1], '', '#ffe14d']], lx, y + 180, size, C.cream);
+    ctx.save(); ctx.shadowColor = C.gold; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffd23a'; ctx.fillRect(lx - 6, y + 196, tw + 12, 11);
+    ctx.restore();
+    text('▼', lx + tw / 2, y + 100 - 6 * Math.abs(Math.sin(t * 6)), { font: PIX, size: 34, weight: 400, color: '#ffd23a', glow: 12, glowColor: C.gold });
+    rubyRun(Q.post, lx + tw, y + 180, size, C.cream);
+    const picked = t >= B_PICK;
+    const cursor = Math.min(3, Math.floor(clamp((s - 0.7) / (B_PICK - t0 - 0.9)) * 4)) % 4;
+    const sel = picked ? Q.ans : [0, 2, 3, 1][cursor];
+    Q.opts.forEach((o, i) => {
+      const ox = x + 40 + i * 335, oy = y + 250, ow = 315, oh = 100;
+      const isSel = i === sel, ok = picked && i === Q.ans;
+      ctx.fillStyle = ok ? 'rgba(94,194,105,0.35)' : isSel ? 'rgba(246,196,69,0.18)' : 'rgba(255,255,255,0.05)';
+      ctx.fillRect(ox, oy, ow, oh);
+      ctx.strokeStyle = ok ? '#7be38a' : isSel ? C.gold : 'rgba(255,255,255,0.18)'; ctx.lineWidth = isSel ? 5 : 2;
+      ctx.strokeRect(ox, oy, ow, oh);
+      text('ABCD'[i], ox + 40, oy + 64, { font: PIX, size: 34, weight: 400, color: C.gold });
+      text(o, ox + ow / 2 + 20, oy + 68, { font: PIX, size: 50, weight: 400, color: C.cream });
     });
-    // Short impact ring of pixels
-    const r = 30 + since * 260;
-    ctx.globalAlpha = 0.6 * (1 - since / 0.55);
-    ctx.fillStyle = C.cream;
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      ctx.fillRect(Math.round(TARGET.x + Math.cos(a) * r - 3), Math.round(TARGET.y + Math.sin(a) * r - 3), 6, 6);
+    if (picked) {
+      const q = t - B_PICK;
+      ctx.save(); ctx.translate(x + w / 2, y - 40); ctx.scale(easeOutBack(q / 0.18), easeOutBack(q / 0.18));
+      text('正解！', 0, 0, { font: PIX, size: 120, weight: 400, color: '#9df5a8', stroke: 14, glow: 30, glowColor: '#5ec269' });
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
-  }
-  // Damage number
-  if (since < 1.1) {
-    const pop = since < 0.12 ? 1.35 - 0.35 * (since / 0.12) : 1;
-    const a = since < 0.75 ? 1 : 1 - (since - 0.75) / 0.35;
-    const y = 300 - 60 * smooth(since / 0.9);
-    ctx.save();
-    ctx.globalAlpha = clamp(a);
-    ctx.translate(TARGET.x + 40, y);
-    ctx.scale(pop, pop);
-    ctx.font = `400 84px ${PIX}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 10; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round';
-    ctx.strokeText('25', 0, 0);
-    ctx.fillStyle = C.gold;
-    ctx.fillText('25', 0, 0);
     ctx.restore();
   }
-}
-
-function sceneLearn(t) {
-  const A = life(t, 10.4, 16.0);
-  if (A <= 0) return;
-  ctx.save(); ctx.globalAlpha = A;
-  const px = 360, py = 150, pw = 1200, ph = 420;
-  panel(px, py, pw, ph);
-  text('解說', px + 44, py + 62, { size: 28, weight: 500, color: C.gold, align: 'left' });
-  const l1 = LINE1.map((s) => (s.blank ? { ...s, answerAlpha: 1 } : s));
-  rubyLine(l1, W / 2, py + 180, 42);
-  rubyLine(LINE2, W / 2, py + 262, 42);
-  text('「〜に預ける」＝把東西寄放在某處。「に」標示寄放的對象或地點。', W / 2, py + 352, { size: 30, weight: 400, color: C.creamDk });
-  // SRS timeline
-  const labels = ['1 天後', '3 天後', '7 天後', '已掌握'];
-  const y = 700, x0 = 600, step = 240;
-  ctx.fillStyle = C.border; ctx.fillRect(x0, y - 2, step * 3, 4);
-  labels.forEach((lb, i) => {
-    const on = ramp(t, 12.4 + i * 0.55, 0.3);
-    const x = x0 + i * step;
-    ctx.fillStyle = C.ink; ctx.fillRect(x - 16, y - 16, 32, 32);
-    ctx.fillStyle = C.border; ctx.fillRect(x - 13, y - 13, 26, 26);
-    ctx.fillStyle = i === 3 ? C.green : C.gold;
-    ctx.globalAlpha = A * on; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.globalAlpha = A;
-    text(lb, x, y + 62, { size: 30, weight: 500, color: on > 0.5 ? C.cream : C.dim });
-  });
-  ctx.restore();
-  caption('答錯的題目，會在該複習的時候再出現。', t, 11.0, 16.0);
-}
-
-function sceneWorld(t) {
-  const A = life(t, 16.0, 21.6);
-  if (A <= 0) return;
-  ctx.save(); ctx.globalAlpha = A;
-  const keys = ['sword', 'guide', 'kabuki', 'wisp'];
-  const size = 330, gap = 56, total = keys.length * size + (keys.length - 1) * gap;
-  keys.forEach((k, i) => {
-    const a = ramp(t, 16.4 + i * 0.3, 0.7);
-    const x = (W - total) / 2 + i * (size + gap), y = 210 + 14 * (1 - a);
-    panel(x, y, size, size, { alpha: a });
-    ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
-    img(k, x + 15, y + 30, size - 30, { alpha: a });
+  // WEAKNESS BREAK banner
+  if (win(t, BREAK, BREAK + 1.5)) {
+    const q = t - BREAK;
+    const inn = easeOut(q / 0.15), out = ramp(q, 1.2, 0.3);
+    ctx.save(); ctx.translate(W / 2 + (1 - inn) * -W + out * W, H / 2 - 40); ctx.rotate(-0.12);
+    ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(-W, -110, W * 2, 220);
+    ctx.fillStyle = C.gold; ctx.fillRect(-W, -118, W * 2, 10); ctx.fillRect(-W, 108, W * 2, 10);
+    text('WEAKNESS BREAK!!', 0, 40, { size: 130, weight: 900, color: C.goldLt, spacing: 6, glow: 40, glowColor: C.gold, stroke: 10 });
     ctx.restore();
-  });
-  text('744 道題目 ・ N4 → N1 ・ 18 種魔物', W / 2, 692, { size: 44, weight: 500, color: C.cream, alpha: ramp(t, 17.8, 0.7) });
-  const chips = ['漢字讀音', '助詞', '動詞活用', '句子重組', '不自然表達', '聽力'];
-  ctx.font = `500 28px ${SANS}`;
-  const widths = chips.map((c) => ctx.measureText(c).width + 48);
-  const cw = widths.reduce((a, b) => a + b, 0) + 24 * (chips.length - 1);
-  let x = (W - cw) / 2;
-  chips.forEach((c, i) => {
-    const a = ramp(t, 18.4 + i * 0.12, 0.5);
-    panel(x, 752, widths[i], 54, { fill: C.panel2, alpha: a });
-    text(c, x + widths[i] / 2, 789, { size: 28, weight: 500, color: C.creamDk, alpha: a });
-    x += widths[i] + 24;
-  });
-  ctx.restore();
+  }
+  // kill caption
+  const kc = easeOut((t - KILL - 0.25) / 0.35);
+  if (kc > 0) {
+    fill('#000', 0.45 * kc);
+    text('一句日文，', W / 2, 480 - (1 - kc) * 30, { font: PIX, size: 120, weight: 400, color: C.cream, alpha: kc, stroke: 12, glow: 20, glowColor: C.cyan });
+    const kc2 = easeOut((t - KILL - 0.7) / 0.3);
+    ctx.save(); ctx.translate(W / 2, 640); ctx.scale(1 + 0.3 * (1 - kc2), 1 + 0.3 * (1 - kc2));
+    text('就是一道斬擊。', 0, 0, { font: PIX, size: 120, weight: 400, color: C.goldLt, alpha: kc2, stroke: 12, glow: 30, glowColor: C.gold });
+    ctx.restore();
+  }
+  vignette(0.6);
+  fill('#ffffff', flashAt(t, [t0], 0.12, 0.7) + flashAt(t, [B_PICK], 0.12, 0.35) + flashAt(t, [BREAK], 0.2, 0.9) + flashAt(t, [KILL], 0.25, 0.8));
 }
 
-function sceneModes(t) {
-  const A = life(t, 21.6, 26.4);
-  if (A <= 0) return;
-  ctx.save(); ctx.globalAlpha = A;
-  const cards = [
-    ['iSword', '冒險', '探索地圖、打倒魔物', '挑戰各區域的首領'],
-    ['iStar', '沉浸式刷題', '不計時，一題接一題', '只練錯題也可以'],
-    ['iSpeaker', '聽力', '跟著日文朗讀練耳朵', '答錯一樣收進筆記']
-  ];
-  const w = 460, h = 420, gap = 60, total = 3 * w + 2 * gap;
-  cards.forEach(([icon, title, d1, d2], i) => {
-    const a = ramp(t, 22.0 + i * 0.3, 0.7);
-    const x = (W - total) / 2 + i * (w + gap), y = 250 + 12 * (1 - a);
-    panel(x, y, w, h, { alpha: a });
-    img(icon, x + w / 2 - 48, y + 56, 96, { alpha: a, smoothing: false });
-    text(title, x + w / 2, y + 230, { font: PIX, size: 50, weight: 400, color: C.cream, alpha: a });
-    text(d1, x + w / 2, y + 300, { size: 30, weight: 400, color: C.creamDk, alpha: a });
-    text(d2, x + w / 2, y + 348, { size: 30, weight: 400, color: C.creamDk, alpha: a });
-  });
+// 5. Feature cards (bars 10–11): one card per two beats
+const FEATS = [
+  { big: 948, suf: '題', l1: '真實題庫', l2: 'JLPT N4 → N1 全程覆蓋', col: '#f6c445' },
+  { big: 7, suf: '區', l1: '七大區域', l2: '21 段劇情 ・ 首領戰', col: '#e8433a' },
+  { big: 28, suf: '道', l1: '聽力試煉', l2: '日語語音朗讀出題', col: '#8fd4ff' },
+  { big: 'SRS', suf: '', l1: '錯題回收', l2: '間隔重複，忘記前再考你', col: '#9df5a8' }
+];
+function sceneFeatures(t) {
+  const t0 = bar(10);
+  if (!win(t, t0, bar(12))) return;
+  const k = Math.floor((t - t0) / (BEAT * 2)), s = t - t0 - k * BEAT * 2;
+  const f = FEATS[k];
+  fill(C.ink);
+  // moving diagonal stripes in feature color
+  ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = f.col;
+  for (let i = -10; i < 30; i++) { const x = i * 160 - ((t * 400) % 160); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x - 340, H); ctx.lineTo(x - 400, H); ctx.fill(); }
   ctx.restore();
-  caption('想冒險就冒險，想專心就刷題。', t, 23.0, 26.4);
+  const dir = k % 2 === 0 ? 1 : -1;
+  const inn = easeOut(s / 0.18);
+  const [dx, dy] = shakeAt(s, [0], 18, 0.2);
+  ctx.save(); ctx.translate(dx + (1 - inn) * 500 * dir, dy);
+  // big number
+  const num = typeof f.big === 'number' ? Math.round(f.big * easeOut(s / 0.5)).toLocaleString() : f.big;
+  text(num, 820, 640, { font: PIX, size: 330, weight: 400, color: f.col, align: 'right', stroke: 18, glow: 50, glowColor: f.col });
+  text(f.suf, 840, 640, { size: 90, weight: 900, color: C.cream, align: 'left', stroke: 10 });
+  ctx.fillStyle = f.col; ctx.fillRect(1020, 430, 10, 260);
+  text(f.l1, 1070, 530, { size: 96, weight: 900, color: C.cream, align: 'left', stroke: 10 });
+  text(f.l2, 1072, 630, { size: 44, weight: 700, color: C.creamDk, align: 'left' });
+  ctx.restore();
+  // index ticks
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i === k ? f.col : 'rgba(255,255,255,0.2)'; ctx.fillRect(W / 2 - 130 + i * 70, 900, 50, 8); }
+  vignette(0.6);
+  letterbox(70);
+  fill('#ffffff', flashAt(s, [0], 0.08, 0.6));
 }
 
+// 6. Final boss reveal (bars 12–13)
+function sceneFinal(t) {
+  const t0 = bar(12);
+  if (!win(t, t0, bar(14))) return;
+  const s = t - t0;
+  fill('#04030d');
+  // constellation backdrop
+  const r = rng(9);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 160; i++) { const x = r() * W, y = r() * H, z = r(); ctx.globalAlpha = (0.2 + 0.6 * z) * ramp(s, 0, 1.2) * (0.6 + 0.4 * Math.sin(t * 3 + i)); ctx.fillStyle = z > 0.85 ? C.goldLt : C.cream; ctx.fillRect(x, y, z > 0.85 ? 4 : 2, z > 0.85 ? 4 : 2); }
+  ctx.restore();
+  const cx = 1240, cy = 470;
+  // halo star map drawing on
+  const hp = ramp(s, 0.3, 1.6);
+  ctx.save(); ctx.strokeStyle = 'rgba(246,196,69,0.5)'; ctx.lineWidth = 3; ctx.shadowColor = C.gold; ctx.shadowBlur = 20;
+  ctx.beginPath(); ctx.arc(cx, cy - 60, 420, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hp); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy - 60, 360, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * hp); ctx.stroke();
+  const pts = Array.from({ length: 9 }, (_, i) => [cx + Math.cos(i * 0.7 + 0.4) * 300, cy - 60 + Math.sin(i * 1.3) * 260]);
+  ctx.beginPath(); pts.forEach((p, i) => { if (i / pts.length <= hp) (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); }); ctx.stroke();
+  ctx.restore();
+  rays(cx, cy - 60, t, 'rgba(246,196,69,0.35)', 0.5 * ramp(s, 0.6, 1.2), 16, 1000);
+  embers(t, C.goldLt, 0.6 * ramp(s, 0.4, 1), 0.5);
+  const reveal = ramp(s, 0.2, 1.4);
+  const push = 1 + s * 0.03;
+  ctx.save(); ctx.translate(cx, 1020); ctx.scale(push, push);
+  sprite('b7', 0, 0, 900, { alpha: reveal, filter: `brightness(${0.35 + 0.65 * reveal})`, glow: 50, glowColor: 'rgba(246,196,69,0.6)' });
+  ctx.restore();
+  // text
+  const a1 = easeOut((s - 0.9) / 0.5);
+  text('最後の試練が、', 140, 430, { font: PIX, size: 88, weight: 400, color: C.cream, align: 'left', alpha: a1, glow: 20, glowColor: C.gold });
+  text('待っている。', 140, 540, { font: PIX, size: 88, weight: 400, color: C.goldLt, align: 'left', alpha: easeOut((s - 1.3) / 0.5), glow: 24, glowColor: C.gold });
+  text('最終試煉，等你挑戰。', 144, 630, { size: 42, weight: 700, color: C.creamDk, align: 'left', alpha: easeOut((s - 1.8) / 0.5) });
+  // heroes rise in from the bottom on the second bar
+  const hr = easeOut((s - BAR) / 0.5);
+  if (hr > 0) {
+    const fade = 1 - ramp(s, BAR * 2 - 0.25, 0.25);
+    [['scholar', 260], ['sword', 520], ['bard', 780]].forEach(([k, x], i) => {
+      const q = easeOutBack((s - BAR - i * 0.12) / 0.4);
+      sprite(k, x, 1080 + (1 - q) * 300, 380, { alpha: fade * clamp(q * 2), glow: 20, glowColor: 'rgba(143,212,255,0.6)' });
+    });
+  }
+  vignette(0.8);
+  letterbox(110 + 30 * ramp(s, BAR * 2 - 0.6, 0.6));
+  fill('#ffffff', ramp(t, bar(14) - 0.2, 0.2));
+}
+
+// 7. End card (bars 14–15)
 function sceneEnd(t) {
-  const A = life(t, 26.4, 30.0, 0.7, 0.7);
-  if (A <= 0) return;
-  ctx.save(); ctx.globalAlpha = A;
-  img('guide', 1460, H - 400, 400, { alpha: ramp(t, 27.2, 0.8) });
-  text('ことだまのたび', W / 2, 330, { font: PIX, size: 34, weight: 400, color: C.creamDk });
-  text('言霊の旅', W / 2, 460, { font: PIX, size: 124, weight: 400, color: C.cream });
-  ctx.fillStyle = C.goldDk; ctx.fillRect(W / 2 - 200, 500, 400, 4);
-  text('免費 ・ 免安裝 ・ 手機電腦都能玩 ・ 可離線', W / 2, 600, { size: 38, weight: 500, color: C.creamDk, alpha: ramp(t, 26.9, 0.6) });
-  text('hinayoumiya-0721.github.io/kotodama-no-tabi', W / 2, 690, { size: 34, weight: 500, color: C.cyan, alpha: ramp(t, 27.3, 0.6) });
+  const t0 = bar(14);
+  if (t < t0) return;
+  const s = t - t0;
+  const g = ctx.createRadialGradient(W / 2, H / 2 - 60, 50, W / 2, H / 2, 1100);
+  g.addColorStop(0, '#2c2160'); g.addColorStop(1, C.ink);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  rays(W / 2, 380, t, 'rgba(246,196,69,0.4)', 0.55);
+  embers(t, C.goldLt, 0.7, 0.9);
+  ring(W / 2, 380, easeOut(s / 1) * 1300, 22 * (1 - clamp(s)), C.goldLt, 1 - clamp(s));
+  // party
+  [].forEach(([k, x, sc], i) => {
+    const q = easeOut((s - 0.3 - i * 0.1) / 0.5);
+    sprite(k, x + (i ? 1 : -1) * (1 - q) * 200, 1040, 470 * sc, { alpha: q, glow: 20, glowColor: 'rgba(143,212,255,0.5)' });
+  });
+  const sc = 1.25 - 0.25 * easeOutBack(s / 0.35);
+  const [dx, dy] = shakeAt(s, [0], 24, 0.35);
+  const CX = 760;
+  titleBlock(CX + dx, 400 + dy, sc * 0.9, t, 1);
+  const a = easeOut((s - 0.7) / 0.4);
+  text('免費 ・ 開瀏覽器就能玩', CX, 700, { size: 60, weight: 900, color: C.cream, alpha: a, stroke: 10 });
+  text('電腦 ／ 手機皆可 ・ 可安裝離線遊玩', CX, 770, { size: 36, weight: 700, color: C.creamDk, alpha: easeOut((s - 0.9) / 0.4) });
+  vignette(0.55);
+  // URL bar (solid, high contrast) + QR code, drawn above the vignette so they stay crisp
+  const ua = easeOut((s - 1.2) / 0.4);
+  ctx.save(); ctx.globalAlpha = ua;
+  const uw = 1200, ux = CX - uw / 2, uy = 812;
+  ctx.fillStyle = '#05040c'; ctx.fillRect(ux, uy, uw, 96);
+  ctx.strokeStyle = C.gold; ctx.lineWidth = 5; ctx.strokeRect(ux, uy, uw, 96);
   ctx.restore();
+  text('hinayoumiya-0721.github.io/kotodama-no-tabi', CX, uy + 64, { size: 44, weight: 900, color: '#ffffff', alpha: ua });
+  if (IMG.qr) {
+    const qa = easeOutBack((s - 1.4) / 0.4), qs = 340, qx = 1570, qy = 520;
+    ctx.save(); ctx.globalAlpha = clamp(qa);
+    ctx.translate(qx, qy); ctx.scale(qa, qa);
+    ctx.fillStyle = C.gold; ctx.fillRect(-qs / 2 - 14, -qs / 2 - 14, qs + 28, qs + 28);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(IMG.qr, -qs / 2, -qs / 2, qs, qs);
+    ctx.restore();
+    text('掃描立即遊玩', qx, qy + qs / 2 + 70, { size: 40, weight: 900, color: '#ffffff', alpha: clamp(qa), stroke: 8 });
+  }
+  fill('#ffffff', flashAt(s, [0], 0.4, 1));
+  fill('#000', ramp(t, DUR - 0.7, 0.7));
 }
 
 function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1;
-  background(t);
-  sceneTitle(t); sceneBattle(t); sceneLearn(t); sceneWorld(t); sceneModes(t); sceneEnd(t);
-  // Fade from / to black
-  const k = Math.max(1 - ramp(t, 0, 0.8), ramp(t, DUR - 0.6, 0.6));
-  if (k > 0) { ctx.globalAlpha = k; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  fill('#000');
+  sceneCold(t); sceneMontage(t); sceneTitle(t); sceneBattle(t); sceneFeatures(t); sceneFinal(t); sceneEnd(t);
+  // film grain
+  ctx.save(); ctx.globalAlpha = 0.05;
+  const f = Math.floor(t * FPS);
+  for (let i = 0; i < 120; i++) { ctx.fillStyle = hash(i + f * 0.37) > 0.5 ? '#fff' : '#000'; ctx.fillRect(hash(i * 1.7 + f) * W, hash(i * 2.3 + f * 1.1) * H, 3, 3); }
+  ctx.restore();
 }
 
-// ---------- audio (quiet 84 BPM music-box loop, rendered offline) ----------
+// ================= AUDIO (128 BPM trailer cue, rendered offline) =================
 async function renderAudio() {
   const SR = 48000;
   const ac = new OfflineAudioContext(2, SR * DUR, SR);
-  const master = ac.createGain();
-  master.gain.setValueAtTime(0, 0);
-  master.gain.linearRampToValueAtTime(0.9, 1.2);
-  master.gain.setValueAtTime(0.9, DUR - 2.6);
-  master.gain.linearRampToValueAtTime(0, DUR - 0.1);
-  // Small generated room reverb
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+  const master = ac.createGain(); master.gain.value = 0.95;
+  master.gain.setValueAtTime(0.95, DUR - 1.2); master.gain.linearRampToValueAtTime(0, DUR - 0.05);
+  const limiter = ac.createDynamicsCompressor();
+  limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.001; limiter.release.value = 0.08;
+  const outGain = ac.createGain(); outGain.gain.value = 0.92;
+  comp.connect(master); master.connect(limiter); limiter.connect(outGain); outGain.connect(ac.destination);
+  // reverb
   const conv = ac.createConvolver();
-  const ir = ac.createBuffer(2, SR * 2.2, SR);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch);
-    let s = 11 + ch;
-    for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = ((s / 2147483647) * 2 - 1) * Math.pow(1 - i / d.length, 3); }
-  }
+  const ir = ac.createBuffer(2, SR * 3, SR);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let s = 5 + ch; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = ((s / 2147483647) * 2 - 1) * Math.pow(1 - i / d.length, 2.6); } }
   conv.buffer = ir;
-  const wet = ac.createGain(); wet.gain.value = 0.22;
-  const dry = ac.createGain(); dry.gain.value = 0.85;
-  dry.connect(master); conv.connect(wet); wet.connect(master); master.connect(ac.destination);
+  const wet = ac.createGain(); wet.gain.value = 0.28; conv.connect(wet); wet.connect(comp);
+  const dry = ac.createGain(); dry.gain.value = 1; dry.connect(comp);
   const bus = ac.createGain(); bus.connect(dry); bus.connect(conv);
+  const drumBus = ac.createGain(); drumBus.gain.value = 1; drumBus.connect(comp);
+  const drumVerb = ac.createGain(); drumVerb.gain.value = 0.18; drumBus.connect(drumVerb); drumVerb.connect(conv);
 
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const BEAT = 60 / 84, BAR = BEAT * 4;
-  // F – G – Em – Am (IV V iii vi), as MIDI triads
-  const CHORDS = [[53, 57, 60], [55, 59, 62], [52, 55, 59], [57, 60, 64]];
-
-  function pad(m, t0, dur, g) {
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
-    const env = ac.createGain();
-    env.gain.setValueAtTime(0, t0);
-    env.gain.linearRampToValueAtTime(g, t0 + 0.7);
-    env.gain.setValueAtTime(g, t0 + dur - 0.2);
-    env.gain.linearRampToValueAtTime(0, t0 + dur + 0.6);
-    [-4, 4].forEach((det) => {
-      const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = det;
-      o.connect(lp); o.start(t0); o.stop(t0 + dur + 0.7);
+  const noiseBuf = (() => { const b = ac.createBuffer(1, SR * 2, SR); const d = b.getChannelData(0); let z = 77; for (let i = 0; i < d.length; i++) { z = (z * 16807) % 2147483647; d[i] = (z / 2147483647) * 2 - 1; } return b; })();
+  function noise(t0, dur, { type = 'highpass', f0 = 2000, f1 = f0, g = 0.2, attack = 0.002, out = drumBus, q = 0.7 } = {}) {
+    const src = ac.createBufferSource(); src.buffer = noiseBuf;
+    const fl = ac.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f0, t0); fl.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + attack); e.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    src.connect(fl); fl.connect(e); e.connect(out); src.start(t0, (t0 * 7.3) % 1); src.stop(t0 + dur + 0.05);
+  }
+  function kick(t0, g = 0.9) {
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + 0.14);
+    const e = ac.createGain(); e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+    o.connect(e); e.connect(drumBus); o.start(t0); o.stop(t0 + 0.45);
+    noise(t0, 0.03, { type: 'lowpass', f0: 4000, g: 0.25 });
+  }
+  function boom(t0, g = 0.9) { // big trailer hit: deep sine drop + noise crash + low tom
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(30, t0 + 1.2);
+    const e = ac.createGain(); e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 1.8);
+    o.connect(e); e.connect(drumBus); o.start(t0); o.stop(t0 + 1.9);
+    noise(t0, 1.6, { type: 'lowpass', f0: 6000, f1: 300, g: 0.35, out: bus });
+    noise(t0, 0.25, { type: 'bandpass', f0: 200, f1: 80, g: 0.6 });
+  }
+  function snare(t0, g = 0.5) {
+    noise(t0, 0.22, { type: 'bandpass', f0: 1800, f1: 1200, g, q: 0.6 });
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(220, t0); o.frequency.exponentialRampToValueAtTime(140, t0 + 0.08);
+    const e = ac.createGain(); e.gain.setValueAtTime(g * 0.6, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+    o.connect(e); e.connect(drumBus); o.start(t0); o.stop(t0 + 0.15);
+  }
+  const hat = (t0, g = 0.07) => noise(t0, 0.05, { type: 'highpass', f0: 8000, g });
+  function riser(t0, t1, g = 0.25) {
+    noise(t0, t1 - t0, { type: 'bandpass', f0: 300, f1: 7000, g, attack: (t1 - t0) * 0.95, out: bus, q: 1.5 });
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(880, t1);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t0); lp.frequency.exponentialRampToValueAtTime(5000, t1);
+    const e = ac.createGain(); e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(g * 0.25, t1);
+    e.gain.setValueAtTime(0, t1 + 0.01);
+    o.connect(lp); lp.connect(e); e.connect(bus); o.start(t0); o.stop(t1 + 0.02);
+  }
+  function saw(m, t0, dur, { g = 0.05, cutoff = 1800, attack = 0.02, release = 0.3, det = [-8, 0, 8], out = bus } = {}) {
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff;
+    const e = ac.createGain();
+    e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + attack);
+    e.gain.setValueAtTime(g, t0 + Math.max(attack, dur - release)); e.gain.linearRampToValueAtTime(0, t0 + dur);
+    det.forEach((d) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = d; o.connect(lp); o.start(t0); o.stop(t0 + dur + 0.05); });
+    lp.connect(e); e.connect(out);
+  }
+  function braam(t0, root, dur = 2.5, g = 0.09) {
+    [root - 24, root - 12, root - 5, root].forEach((m) => {
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2400, t0); lp.frequency.exponentialRampToValueAtTime(300, t0 + dur);
+      const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + 0.04); e.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      [-12, 0, 12].forEach((d) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = d; o.connect(lp); o.start(t0); o.stop(t0 + dur); });
+      lp.connect(e); e.connect(bus);
     });
-    lp.connect(env); env.connect(bus);
   }
-  function pluck(m, t0, g, len = 1.1) {
-    const env = ac.createGain();
-    env.gain.setValueAtTime(0, t0);
-    env.gain.linearRampToValueAtTime(g, t0 + 0.006);
-    env.gain.exponentialRampToValueAtTime(0.0005, t0 + len);
-    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = hz(m);
-    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = hz(m + 12);
-    const g2 = ac.createGain(); g2.gain.value = 0.18;
-    o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(bus);
-    o1.start(t0); o2.start(t0); o1.stop(t0 + len); o2.stop(t0 + len);
+  function bell(m, t0, g = 0.08, len = 1.6) {
+    [[1, 1], [2.76, 0.4], [5.4, 0.2]].forEach(([r, a]) => {
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m) * r;
+      const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g * a, t0 + 0.004); e.gain.exponentialRampToValueAtTime(0.0005, t0 + len / r);
+      o.connect(e); e.connect(bus); o.start(t0); o.stop(t0 + len);
+    });
   }
-  function bass(m, t0, dur) {
-    const env = ac.createGain();
-    env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(0.10, t0 + 0.05);
-    env.gain.setValueAtTime(0.10, t0 + dur - 0.3); env.gain.linearRampToValueAtTime(0, t0 + dur);
+  function sub(m, t0, dur, g = 0.22) {
     const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m);
-    o.connect(env); env.connect(bus); o.start(t0); o.stop(t0 + dur);
+    const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + 0.01); e.gain.setValueAtTime(g, t0 + dur - 0.05); e.gain.linearRampToValueAtTime(0, t0 + dur);
+    o.connect(e); e.connect(dry); o.start(t0); o.stop(t0 + dur);
   }
 
-  // Melody: chord tones + pentatonic passing notes, gentle and sparse (deterministic)
-  const PATTERNS = [
-    [0, null, 2, 1, null, 2, 1, null],
-    [2, null, 1, null, 0, 1, null, null],
-    [0, 1, null, 2, null, 1, 0, null],
-    [1, null, 2, null, 1, null, 0, null]
-  ];
-  const bars = Math.ceil(DUR / BAR);
-  for (let b = 0; b < bars; b++) {
-    const t0 = b * BAR;
-    const ch = CHORDS[b % 4];
-    ch.forEach((m) => pad(m + 12, t0, BAR, 0.022));
-    bass(ch[0] - 12, t0, BAR);
-    if (b >= 1 && t0 < DUR - 3) {
-      const pat = PATTERNS[b % 4];
-      pat.forEach((deg, k) => {
-        if (deg === null) return;
-        pluck(ch[deg] + 24, t0 + k * BEAT / 2, 0.07);
-      });
+  // D minor: Dm – Bb – F – C (roots)
+  const PROG = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]];
+  const S16 = BEAT / 4;
+
+  // --- bars 0–1: cold open drone, glitch ticks, riser
+  saw(38, 0.0, bar(2), { g: 0.035, cutoff: 300, attack: 1.5, release: 0.2, det: [-15, 0, 15] });
+  saw(45, 0.6, bar(2) - 0.6, { g: 0.03, cutoff: 500, attack: 1.2, release: 0.2 });
+  sub(26, 0, bar(2), 0.08);
+  [1.6, 1.68, 2.9, 2.95, 3.35, 3.4, 3.46].forEach((tt) => noise(tt, 0.05, { type: 'bandpass', f0: 3000, g: 0.25, out: bus }));
+  for (let i = 0; i < 9; i++) bell(74, 0.5 + i * (1.1 / 9), 0.012, 0.25); // type-on ticks
+  riser(2.2, bar(2), 0.35);
+
+  // --- bars 2–3: one hit per boss beat
+  for (let k = 0; k < 7; k++) {
+    const t0 = bar(2) + k * BEAT;
+    kick(t0, 0.95); noise(t0, 0.5, { type: 'lowpass', f0: 5000, f1: 400, g: 0.18, out: bus });
+    saw(PROG[0][0] - 12 + [0, 0, -4, -4, 3, 3, 7][k], t0, BEAT * 0.9, { g: 0.06, cutoff: 900, attack: 0.005, release: 0.2 });
+  }
+  for (let i = 0; i < 16; i++) hat(bar(2) + i * S16 * 2, 0.04 + i * 0.002);
+  // snare roll into the drop
+  for (let i = 0; i < 8; i++) snare(bar(3) + BEAT * 3 + i * (BEAT / 8), 0.18 + i * 0.05);
+  riser(bar(3), bar(4), 0.3);
+
+  // --- groove helper for bars 4–11
+  function groove(b0, b1, { hats = true, arp = true } = {}) {
+    for (let b = b0; b < b1; b++) {
+      const t0 = bar(b), ch = PROG[b % 4];
+      // drums: kick 1, 2&, 3 (half-time feel) ; snare 3
+      [0, 1.5, 2.5].forEach((p) => kick(t0 + p * BEAT, 0.85));
+      snare(t0 + 2 * BEAT, 0.55);
+      if (hats) for (let i = 0; i < 8; i++) hat(t0 + i * BEAT / 2, i % 2 ? 0.05 : 0.08);
+      // bass ostinato (16ths, octave bounce)
+      for (let i = 0; i < 16; i++) saw(ch[0] - 12 + (i % 4 === 2 ? 12 : 0), t0 + i * S16, S16 * 0.9, { g: 0.045, cutoff: 700, attack: 0.003, release: 0.05, det: [-6, 6] });
+      // strings pad
+      ch.forEach((m) => saw(m + 12, t0, BAR, { g: 0.018, cutoff: 1600, attack: 0.15, release: 0.4 }));
+      sub(ch[0] - 24, t0, BAR, 0.16);
+      // lead arp
+      if (arp) for (let i = 0; i < 8; i++) saw(ch[[0, 1, 2, 1][i % 4]] + 24 + (i >= 4 ? 12 : 0), t0 + i * BEAT / 2, BEAT / 2 * 0.8, { g: 0.022, cutoff: 3500, attack: 0.003, release: 0.06, det: [0] });
     }
   }
-  // Soft "correct" chime when option A lights up, and quiet ticks on the SRS dots
-  pluck(88, 7.45, 0.07, 1.2); pluck(93, 7.55, 0.06, 1.3);
-  (function impact(t0) {
-    const o = ac.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(170, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.22);
-    const g = ac.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.32, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
-    o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 0.4);
-    const nb = ac.createBuffer(1, Math.floor(SR * 0.16), SR); const nd = nb.getChannelData(0); let z = 3;
-    for (let i = 0; i < nd.length; i++) { z = (z * 16807) % 2147483647; nd[i] = ((z / 2147483647) * 2 - 1) * (1 - i / nd.length); }
-    const ns = ac.createBufferSource(); ns.buffer = nb;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
-    const ng = ac.createGain(); ng.gain.value = 0.12;
-    ns.connect(lp); lp.connect(ng); ng.connect(bus); ns.start(t0);
-  })(8.05);
-  [12.4, 12.95, 13.5, 14.05].forEach((tt, i) => pluck(84 + [0, 2, 4, 7][i], tt, 0.035, 0.6));
+  // --- bar 4: TITLE DROP
+  boom(bar(4), 1); braam(bar(4), 50, 3.2, 0.1); bell(86, bar(4), 0.08, 3); bell(81, bar(4) + 0.02, 0.06, 3);
+  groove(4, 6, { arp: false });
+  // title melody (bells)
+  [[74, 0], [77, 1], [81, 2], [79, 3.5], [77, 4.5], [74, 6]].forEach(([m, b]) => bell(m + 12, bar(4) + 0.6 + b * BEAT, 0.05, 1.2));
+
+  // --- bars 6–9: battle
+  boom(bar(6), 0.7);
+  groove(6, 9);
+  // --- game SFX on their own bus after the compressor, so they cut through the music
+  const sfx = ac.createGain(); sfx.gain.value = 0.6; sfx.connect(master);
+  const sfxVerb = ac.createGain(); sfxVerb.gain.value = 0.25; sfx.connect(sfxVerb); sfxVerb.connect(conv);
+  function blip(t0, f, len, g, type = 'square') {
+    const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+    const e = ac.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + 0.003); e.gain.exponentialRampToValueAtTime(0.0008, t0 + len);
+    o.connect(e); e.connect(sfx); o.start(t0); o.stop(t0 + len + 0.02);
+  }
+  const uiClick = (t0) => { blip(t0, 1320, 0.05, 0.12); blip(t0 + 0.012, 1980, 0.04, 0.06); };
+  const correct = (t0) => { [1047, 1319, 1568, 2093].forEach((f, i) => blip(t0 + i * 0.055, f, 0.35, 0.11)); };
+  function swish(t0) { noise(t0, 0.14, { type: 'bandpass', f0: 700, f1: 7500, g: 0.55, attack: 0.09, out: sfx, q: 1.2 }); }
+  function hitCrunch(t0, big = 1) {
+    noise(t0, 0.22 * big, { type: 'lowpass', f0: 5000, f1: 250, g: 0.75, out: sfx });
+    const o = ac.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.12);
+    const e = ac.createGain(); e.gain.setValueAtTime(0.35, t0); e.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    o.connect(lp); lp.connect(e); e.connect(sfx); o.start(t0); o.stop(t0 + 0.18);
+    [1, 2.31, 3.87].forEach((r, i) => blip(t0, 620 * r, 0.25, 0.06 / (i + 1), 'triangle')); // metallic clang
+  }
+  function shatter(t0) {
+    for (let i = 0; i < 14; i++) noise(t0 + hash(i) * 0.22, 0.06 + hash(i * 3) * 0.1, { type: 'highpass', f0: 4000 + hash(i * 5) * 5000, g: 0.35, out: sfx });
+    for (let i = 0; i < 8; i++) blip(t0 + i * 0.03, 2400 + hash(i * 7) * 2600, 0.5, 0.05, 'sine');
+    hitCrunch(t0, 1.6);
+  }
+  // cursor moves while choosing, then the "correct" jingle
+  const qDur = B_PICK - bar(6) - 0.9;
+  for (let k = 0; k < 4; k++) uiClick(bar(6) + 0.7 + k * qDur / 4);
+  uiClick(B_PICK - 0.02); correct(B_PICK);
+  HITS.forEach((h, i) => { swish(h - 0.1); kick(h, 1); hitCrunch(h, i === 3 ? 1.4 : 1); });
+  // break
+  boom(BREAK, 1); braam(BREAK, 53, 1.8, 0.09); swish(BREAK - 0.1); shatter(BREAK);
+  for (let i = 0; i < 6; i++) bell(96 - i * 2, BREAK + i * 0.04, 0.05, 0.8);
+  for (let b = 8; b < 9; b++) { const t0 = bar(b); for (let i = 0; i < 16; i++) saw(PROG[2][0] - 12, t0 + i * S16, S16 * 0.9, { g: 0.04, cutoff: 900, attack: 0.003, release: 0.05, det: [-6, 6] }); kick(t0 + 2 * BEAT, 0.8); snare(t0 + 2 * BEAT, 0.5); for (let i = 0; i < 4; i++) snare(t0 + 3 * BEAT + i * BEAT / 4, 0.25 + i * 0.08); }
+  // kill
+  boom(KILL, 1); braam(KILL, 50, 2.2, 0.08); hitCrunch(KILL, 1.5);
+  noise(KILL + 0.05, 1.1, { type: 'bandpass', f0: 6000, f1: 300, g: 0.3, out: sfx, q: 0.8 }); // boss dissolving
+  groove(9, 10, { hats: false, arp: false });
+
+  // --- bars 10–11: features (each card on 2 beats)
+  groove(10, 12);
+  for (let k = 0; k < 4; k++) { const t0 = bar(10) + k * BEAT * 2; noise(t0 - 0.15, 0.2, { type: 'bandpass', f0: 800, f1: 5000, g: 0.2, out: bus, attack: 0.14 }); kick(t0, 1); }
+  for (let i = 0; i < 8; i++) snare(bar(11) + BEAT * 3 + i * (BEAT / 8), 0.12 + i * 0.03);
+
+  // --- bars 12–13: final boss — breakdown, choir pad + bells, then riser
+  boom(bar(12), 0.8);
+  [[50, 57, 62, 65], [46, 53, 58, 62]].forEach((ch, i) => ch.forEach((m) => saw(m, bar(12) + i * BAR, BAR, { g: 0.02, cutoff: 1200, attack: 0.5, release: 0.5, det: [-10, 0, 10] })));
+  sub(26, bar(12), bar(2), 0.07);
+  [[81, 0], [77, 1.5], [79, 2], [74, 3], [81, 4], [84, 5.5], [82, 6], [81, 7]].forEach(([m, b]) => bell(m, bar(12) + b * BEAT, 0.06, 1.8));
+  for (let i = 0; i < 8; i++) kick(bar(13) + i * BEAT / 2, 0.35 + i * 0.07);
+  for (let i = 0; i < 16; i++) snare(bar(13) + BEAT * 2 + i * (BEAT / 8), 0.1 + i * 0.03);
+  riser(bar(13), bar(14), 0.4);
+
+  // --- bars 14–15: end card hit + ring-out
+  boom(bar(14), 1); braam(bar(14), 50, 3.8, 0.11);
+  [62, 65, 69, 74].forEach((m, i) => bell(m + 12, bar(14) + i * 0.05, 0.06, 3.5));
+  [50, 57, 62, 65, 69].forEach((m) => saw(m, bar(14), DUR - bar(14), { g: 0.02, cutoff: 1500, attack: 0.3, release: 1.5 }));
+  sub(26, bar(14), DUR - bar(14), 0.18);
 
   return ac.startRendering();
 }
 
-// ---------- outputs ----------
+// ================= OUTPUT =================
 async function ready() {
   await Promise.all([
-    document.fonts.load(`400 150px ${PIX}`, '言霊の旅ことだま'),
-    document.fonts.load(`400 30px ${PIX}`, 'ABCDHP0123456789'),
-    document.fonts.load(`500 46px ${SANS}`, '邊冒險學日文'),
-    document.fonts.load(`400 30px ${SANS}`, '答錯'),
+    document.fonts.load(`400 150px ${PIX}`, '言霊の旅ことだまのたび七つの聖域試練正解最後待'),
+    document.fonts.load(`900 60px ${SANS}`, '答對日文才能戰鬥免費'),
+    document.fonts.load(`700 40px ${SANS}`, '這個世界語言'),
+    document.fonts.load(`500 40px ${SANS}`, '這個世界語言'),
     loadImages()
   ]);
-  if (!SLIME_WHITE) {
-    const oc = document.createElement('canvas');
-    oc.width = oc.height = 512;
-    const g = oc.getContext('2d');
-    g.drawImage(IMG.slime, 0, 0, 512, 512);
-    g.globalCompositeOperation = 'source-in';
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, 512, 512);
-    SLIME_WHITE = oc;
-  }
   await document.fonts.ready;
 }
-
 async function save(name, body) {
   const r = await fetch('/__save/' + name, { method: 'POST', body });
   if (!r.ok) throw new Error('save failed ' + r.status);
 }
-
 window.exportStills = async (times) => {
   await ready();
-  for (const t of times) {
-    draw(t);
-    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
-    await save(`still-${String(t).replace('.', '_')}.png`, blob);
-  }
+  for (const t of times) { draw(t); const blob = await new Promise((res) => cv.toBlob(res, 'image/png')); await save(`still-${String(t).replace('.', '_')}.png`, blob); }
   return 'ok';
 };
-
 window.renderVideo = async () => {
   await ready();
   const t0 = performance.now();
   const audio = await renderAudio();
   log('audio rendered');
-  const aacOk = (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 })).supported;
+  const aacOk = (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported;
   const muxer = new Mp4Muxer.Muxer({
     target: new Mp4Muxer.ArrayBufferTarget(),
     video: { codec: 'avc', width: W, height: H, frameRate: FPS },
@@ -562,27 +922,25 @@ window.renderVideo = async () => {
   });
   let err = null;
   const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { err = e; } });
-  ve.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 10_000_000, framerate: FPS });
+  ve.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: 5_500_000, framerate: FPS });
   const frames = DUR * FPS;
   for (let i = 0; i < frames; i++) {
     draw(i / FPS);
     const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-    ve.encode(f, { keyFrame: i % (FPS * 2) === 0 });
+    ve.encode(f, { keyFrame: i % FPS === 0 });
     f.close();
     while (ve.encodeQueueSize > 8) await new Promise((r) => ve.addEventListener('dequeue', r, { once: true }));
     if (err) throw err;
   }
   await ve.flush();
   log('video encoded');
-
   const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => { err = e; } });
-  ae.configure({ codec: aacOk ? 'mp4a.40.2' : 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 });
+  ae.configure({ codec: aacOk ? 'mp4a.40.2' : 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
   const L = audio.getChannelData(0), R = audio.getChannelData(1);
   for (let off = 0; off < audio.length; off += 1024) {
     const n = Math.min(1024, audio.length - off);
     const data = new Float32Array(n * 2);
-    data.set(L.subarray(off, off + n), 0);
-    data.set(R.subarray(off, off + n), n);
+    data.set(L.subarray(off, off + n), 0); data.set(R.subarray(off, off + n), n);
     const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(off / 48000 * 1e6), data });
     ae.encode(ad); ad.close();
   }
@@ -590,12 +948,23 @@ window.renderVideo = async () => {
   if (err) throw err;
   muxer.finalize();
   const buf = muxer.target.buffer;
-  await save('kotodama-promo-30s.mp4', buf);
+  await save('kotodama-trailer-30s.mp4', buf);
   return { bytes: buf.byteLength, audio: aacOk ? 'aac' : 'opus', seconds: Math.round((performance.now() - t0) / 1000) };
 };
+// Quick look at several frames side by side (dev helper)
+window.show = (ts, w = 800) => {
+  document.querySelectorAll('.th').forEach((x) => x.remove());
+  const wrap = document.createElement('div'); wrap.className = 'th';
+  wrap.style.cssText = 'position:fixed;inset:0;background:#111;z-index:9;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start';
+  document.body.appendChild(wrap);
+  ts.forEach((t) => { draw(t); const c = document.createElement('canvas'); c.width = 960; c.height = 540; c.getContext('2d').drawImage(cv, 0, 0, 960, 540); c.style.width = w + 'px'; wrap.appendChild(c); });
+  return 'ok';
+};
+// Preview the audio in the page (for checking the mix without encoding)
+window.playAudio = async () => { const buf = await renderAudio(); const a = new AudioContext(); const s = a.createBufferSource(); s.buffer = buf; s.connect(a.destination); s.start(); return 'playing'; };
 
 const qt = new URLSearchParams(location.search).get('t');
-ready().then(() => { draw(qt ? Number(qt) : 2.5); log('ready'); }).catch((e) => log('ERROR ' + e.message));
+ready().then(() => { draw(qt ? Number(qt) : 8.6); log('ready'); }).catch((e) => log('ERROR ' + e.message));
 </script>
 </body>
 </html>
