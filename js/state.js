@@ -52,7 +52,7 @@
       },
       progress: {
         currentRegionId: 'r1',
-        regionExplore: { r1: 0, r2: 0, r3: 0, r4: 0, r5: 0, r6: 0 },
+        regionExplore: { r1: 0, r2: 0, r3: 0, r4: 0, r5: 0, r6: 0, r7: 0 },
         defeatedBosses: [],
         defeatedElites: [],
         tutorialStep: 0,
@@ -231,13 +231,15 @@
     });
 
     // Progress
-    const validRegionSet = new Set(['r1', 'r2', 'r3', 'r4', 'r5', 'r6']);
+    const knownRegionIds = getRegions().map((r) => r && r.id).filter(Boolean);
+    const allRegionIds = knownRegionIds.length ? knownRegionIds : ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'];
+    const validRegionSet = new Set(allRegionIds);
     const rpr = raw.progress && typeof raw.progress === 'object' ? raw.progress : {};
     out.progress.currentRegionId = typeof rpr.currentRegionId === 'string' && validRegionSet.has(rpr.currentRegionId)
       ? rpr.currentRegionId
       : 'r1';
     const rex = rpr.regionExplore && typeof rpr.regionExplore === 'object' ? rpr.regionExplore : {};
-    ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].forEach((rid) => {
+    allRegionIds.forEach((rid) => {
       out.progress.regionExplore[rid] = clamp(Math.floor(safeNum(rex[rid]) || 0), 0, 100);
     });
     out.progress.defeatedBosses = Array.isArray(rpr.defeatedBosses)

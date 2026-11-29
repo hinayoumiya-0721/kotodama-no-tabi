@@ -20,11 +20,14 @@ const HTML_FIELDS = ['promptZh', 'promptJp', 'fullRubyJp', 'correctDisplay', 'ex
 
 function loadGameData() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const files = [...html.matchAll(/<script src="(data\/questions\/[^"]+\.js)"><\/script>/g)].map((m) => m[1]);
+  // Load the data scripts exactly in index.html order (question parts → data.js → DLC parts → dlc_data.js),
+  // because data.js consumes and clears the shared question-part registry.
+  const files = [...html.matchAll(/<script src="([^"]+\.js)"><\/script>/g)].map((m) => m[1])
+    .filter((f) => f.startsWith('data/questions/') || f === 'data.js' || f === 'dlc_data.js');
   const ctx = { console };
   ctx.window = ctx;
   vm.createContext(ctx);
-  [...files, 'data.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+  files.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
   return ctx.GAME_DATA;
 }
 

@@ -2196,6 +2196,14 @@ html[data-ui-scale="large"]   { zoom: 1.1; }
   }
 }
 
+.badge-dlc {
+  background: linear-gradient(135deg, #4c1d95, #7c3aed);
+  color: #fef08a;
+  border: 1px solid #e9d5ff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 /* ----------------------------------------------------------------------------
  * P27. 浸式刷題（Immersive Drill）
  * ---------------------------------------------------------------------------- */

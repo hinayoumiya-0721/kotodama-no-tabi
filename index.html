@@ -991,6 +991,12 @@
   <script src="data/questions/jlpt-n1.js"></script>
   <script src="data/questions/listening.js"></script>
   <script src="data.js"></script>
+  <!-- DLC question parts load after data.js (which clears the shared registry), then dlc_data.js appends them -->
+  <script src="data/questions/dlc-n4.js"></script>
+  <script src="data/questions/dlc-n3.js"></script>
+  <script src="data/questions/dlc-n2.js"></script>
+  <script src="data/questions/dlc-n1.js"></script>
+  <script src="dlc_data.js"></script>
   <script src="audio.js"></script>
   <script src="svg_art.js"></script>
   <script src="js/core.js"></script>

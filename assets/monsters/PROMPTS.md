@@ -179,6 +179,31 @@ A shadowy void beast born from a crack in meaning, black-violet body with shifti
 FINAL BOSS. The Silent Demon Lord who wants to erase all language: towering dark armored overlord with a long black cape, his mouth sealed by an ornate metal mask with no mouth, hollow glowing white eyes, broken letters and kana dissolving into dust around him, crown of black thorns, overwhelming presence, fills most of the frame.
 ```
 
+### 區域 7｜星詠みの離宮（蒼穹星宮 DLC・N2–N1 後日談・深紫與星金色調）
+
+> 目前此 3 隻 DLC 怪物於遊戲中採用 `svg_art.js` 的專屬星宮 SVG 備援立繪；生成好 512×512 透明 WebP 放進 `assets/monsters/` 並將 id 加入 `js/core.js` 的 `PORTRAIT_IMAGES.enemy` 陣列即可無縫替換。
+
+| 檔名 | 名稱 | 弱點 |
+|---|---|---|
+| `en_r7_starweaver.webp` | 星織りの幻蛾 | 活用・敬語 |
+```
+A mystical celestial moth spirit with wide deep-violet wings patterned with glowing golden star runes and cyan crescent eyespots, plumed gold antennae, floating starry dust and faint hiragana motes trailing from its wings, graceful eerie pose, facing LEFT.
+```
+
+| 檔名 | 名稱 | 弱點 |
+|---|---|---|
+| `en_r7_chronicle.webp` | 星屑の斷簡魔導書 | 句子重組 |
+```
+An enchanted floating ancient grimoire book bound in dark indigo leather and ornate gold corners, pages flying open with a glowing cyan astrolabe eye hovering above the spine, torn starlit manuscript pages orbiting around it with scattered kanji characters, facing LEFT.
+```
+
+| 檔名 | 名稱 | 弱點 |
+|---|---|---|
+| `boss_r7_astralis.webp` | 星詠みの大賢者・アストラリス（DLC 首領） | 文法・句型 |
+```
+POST-GAME DLC BOSS. A majestic celestial grand sage of starlight in layered midnight-violet and gold astrological robes, long flowing silver-lavender hair, golden star diadem crown, glowing golden-cyan eyes, orbiting golden astrolabe rings and floating glowing kanji behind him, dignified awe-inspiring presence, fills most of the frame, facing LEFT.
+```
+
 ---
 
 ## 四、讓 18 張畫風一致的小技巧

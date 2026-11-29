@@ -85,7 +85,10 @@
     'N4試煉突破者': '「跨越基礎言靈之檻，手中之刃已能斬斷荒野的迷惘。」',
     'N3試煉突破者': '「熟稔日常與書信之理，言靈化為堅不可摧的護身結界。」',
     'N2試煉突破者': '「洞悉敬語與世事脈絡，一言一行皆具破邪之威。」',
-    'N1試煉突破者': '「登臨言靈之巔，連古神晦澀的祝詞亦為之俯首。」'
+    'N1試煉突破者': '「登臨言靈之巔，連古神晦澀的祝詞亦為之俯首。」',
+    '星詠みの継承者': '「踏破蒼穹星宮，自大賢者手中承接萬千言靈星火之人。」',
+    '蒼穹の言霊師': '「與群星共鳴、融通古今 N4 至 N1 語境的終極言靈師。」',
+    '星海閱覽者': '「遍覽十二座古今書卷，於字裡行間望見無垠星海的智者。」'
   };
 
   function getTitleFlavorText(titleStr) {
@@ -301,12 +304,12 @@
     if (s === 'N4' || s === 'N3' || s === 'N2' || s === 'N1') return s;
     const m = s.match(/N([1-4])/);
     if (m) return `N${m[1]}`;
-    const regionDefaults = { r1: 'N4', r2: 'N4', r3: 'N3', r4: 'N3', r5: 'N2', r6: 'N1' };
+    const regionDefaults = { r1: 'N4', r2: 'N4', r3: 'N3', r4: 'N3', r5: 'N2', r6: 'N1', r7: 'N1' };
     return regionDefaults[fallbackRegionId] || 'N4';
   }
 
   function getAdaptiveRegionFloorIdx(regionId) {
-    const floors = { r1: 0, r2: 0, r3: 0, r4: 1, r5: 1, r6: 2 };
+    const floors = { r1: 0, r2: 0, r3: 0, r4: 1, r5: 1, r6: 2, r7: 2 };
     return floors[regionId] !== undefined ? floors[regionId] : 0;
   }
 
@@ -1104,7 +1107,8 @@
         r3: ['#581c87', '#c084fc'],
         r4: ['#7c2d12', '#fb923c'],
         r5: ['#7f1d1d', '#f87171'],
-        r6: ['#312e81', '#facc15']
+        r6: ['#312e81', '#facc15'],
+        r7: ['#2e1065', '#c084fc']
       };
       const cols = palette[(region && region.id) || 'r1'] || palette.r1;
       const glyph = eventType === 'boss' ? '👹' : eventType === 'chest' ? '🎁' : eventType === 'camp' ? '🔥' : eventType === 'event' ? '🗿' : '🧭';
