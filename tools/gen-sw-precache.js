@@ -34,12 +34,22 @@ function listFiles() {
     .sort();
 }
 
+// Text files are hashed with LF line endings, so Windows checkouts (core.autocrlf=true → CRLF)
+// get the same CACHE_VERSION as Linux / CI instead of a spurious new one.
+const TEXT_EXT = /\.(js|css|html|svg|webmanifest|json)$/i;
+
+function readForHash(f) {
+  const buf = fs.readFileSync(path.join(ROOT, f));
+  if (!TEXT_EXT.test(f)) return buf;
+  return Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
+}
+
 function buildPrecache() {
   const files = listFiles();
   const hash = crypto.createHash('sha1');
   files.forEach((f) => {
     hash.update(f);
-    hash.update(fs.readFileSync(path.join(ROOT, f)));
+    hash.update(readForHash(f));
   });
   return { version: hash.digest('hex').slice(0, 12), files: ['./', ...files] };
 }
@@ -53,7 +63,7 @@ function writeSw() {
     `const CACHE_VERSION = '${version}';`,
     `const PRECACHE = ${JSON.stringify(files, null, 2)};`,
     '// </precache>'
-  ].join('\n');
+  ].join('\n').replace(/\n/g, sw.includes('\r\n') ? '\r\n' : '\n'); // keep sw.js's own line endings
   const re = /\/\/ <precache>[\s\S]*?\/\/ <\/precache>/;
   if (!re.test(sw)) throw new Error('sw.js: <precache> markers not found');
   fs.writeFileSync(swPath, sw.replace(re, block));
