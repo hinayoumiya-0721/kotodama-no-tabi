@@ -19,7 +19,8 @@
 - 首領戰分為三個階段，題型會隨首領剩餘血量改變。
 
 ### 🧭 探索與任務
-- 6 個區域，從「始まりの町」一路到「言霊の聖域」。
+- 7 個區域：6 個主線區域從「始まりの町」一路到「言霊の聖域」，通關後解鎖外傳區域「星詠みの離宮」。
+- **區域劇情**：每個區域都有抵達、首領戰前、討伐後三段劇情對話（共 21 段），日文附假名與中譯，可以跳過，也能在圖鑑的「📖 劇情回顧」重看。
 - 每一步都要選路線：**安全小路**（前進慢、資源多）或 **危險捷徑**（前進快、多遇敵、獎勵 ×1.3）。
 - 探索到一半會有**精英怪攔路**，探索度達到 100% 後首領才會現身。
 - 任務卡有「**前往**」按鈕，可以直接跳到要去的地方；畫面上方隨時會顯示目前的主線目標。
@@ -34,7 +35,7 @@
 - 閱讀副本（長文測驗）、試煉神殿（限時綜合測驗）、每日特訓。
 
 ### 🎨 16-bit 像素風
-- 主角、城鎮居民與 18 隻怪物都是像素風立繪。
+- 主角、城鎮居民與 21 隻怪物都是像素風立繪。
 - 統一的 16×16 像素圖示，不同裝置看起來都一樣。
 - 城鎮 NPC 有好感度與 AVG 式對話，可以練習在不同場合使用敬語。
 
@@ -90,13 +91,14 @@ node tools/gen-pixel-icons.js
 |---|---|
 | `node tools/serve.js` | 本機伺服器（預設 port 5173），也負責把宣傳影片產生器的輸出存回硬碟 |
 | `node tools/validate-questions.js` | 題庫檢查（題號、選項、answerIndex、`<ruby>` 標籤） |
+| `node tools/gen-dlc-questions.js` | 由 `tools/dlc-questions/` 的簡寫格式產生擴充題庫 `data/questions/dlc-*.js` |
 | `node tools/gen-listening.js` | 由檔案內的題目清單產生 `data/questions/listening.js`（`{漢字\|かな}` 自動轉成注音假名） |
 | `node tools/gen-sw-precache.js` | 更新離線快取清單；新增／刪除遊戲檔案或發版前執行 |
 | `node tools/read-pptx.js <檔案.pptx>` | 列出 PowerPoint 每頁的文字、圖片與備忘稿，用來比對簡報的修改 |
 
 另外兩個獨立資料夾：
 
-- `promo/`：30 秒宣傳影片產生器，說明見 [promo/README.md](promo/README.md)。
+- `promo/`：30 秒遊戲預告片產生器，說明見 [promo/README.md](promo/README.md)。
 - `presentation/`：自主學習成果發表簡報（可編輯、可匯出 PPTX），說明見 [presentation/README.md](presentation/README.md)。
 
 ---
@@ -117,9 +119,12 @@ js/                   遊戲程式（依功能分檔，載入順序見 index.htm
   drill-faq-pwa.js    沉浸式刷題、PWA 安裝、FAQ
   menus.js            角色、技能樹、背包、任務、圖鑑
   save-ui.js          存檔視窗、問題回報、開發測試工具
+  story.js            區域劇情播放器（打字機、跳過、劇情回顧）
   main.js             事件綁定、啟動、window.Game
 data.js               區域、敵人、道具、NPC 等資料（組裝題庫）
-data/questions/       題庫（依區域 r1–r6、JLPT 模擬題 N3/N2/N1、聽力題分檔）
+dlc_data.js           外傳區域「星詠みの離宮」的區域、魔物、裝備、任務與閱讀副本
+data/questions/       題庫（依區域 r1–r6、JLPT 模擬題 N3/N2/N1、聽力題、擴充題 dlc-n4～n1 分檔）
+data/story.js         7 個區域的劇情對話
 sw.js                 離線快取（Service Worker）
 manifest.webmanifest  PWA 安裝設定
 style.css             基礎版面與響應式排版
@@ -129,9 +134,9 @@ svg_art.js            向量備援圖（沒有立繪圖檔時使用）
 assets/portraits/     主角與城鎮居民立繪
 assets/monsters/      怪物立繪與生圖提示詞（PROMPTS.md）
 assets/icons/         像素 UI 圖示
-tools/                本機伺服器、題庫檢查、聽力題／圖示／快取清單產生器、PPTX 讀取器
+tools/                本機伺服器、題庫檢查、聽力題／擴充題／圖示／快取清單產生器、PPTX 讀取器
 tests/                自動化測試
-promo/                宣傳影片產生器（輸出在 promo/out/，不進 git）
+promo/                預告片產生器（舊版安靜風格在 calm.html；輸出在 promo/out/，不進 git）
 presentation/         成果發表簡報
 CHANGELOG.md          更新日誌
 ```
