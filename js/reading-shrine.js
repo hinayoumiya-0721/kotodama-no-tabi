@@ -414,6 +414,7 @@
       qIdx: 0,
       timeLeft: limit,
       timeLimit: limit,
+      deadline: null,
       timerId: null,
       results: [],
       reorderPool: [],
@@ -425,15 +426,25 @@
     updateChromeVisibility('shrine');
     renderShrine();
 
+    // Count down from a wall-clock deadline, not from tick counts: browsers slow down timers in
+    // background tabs, so "timeLeft -= 1 per tick" let the exam clock stall while the tab was hidden.
+    shrine.deadline = Date.now() + limit * 1000;
     stopShrineTimer();
     shrine.timerId = setInterval(() => {
-      shrine.timeLeft -= 1;
+      syncShrineTimeLeft();
       updateShrineTimerUI();
       if (shrine.timeLeft <= 0) {
         finishShrineExam(true);
       }
-    }, 1000);
+    }, 250);
     updateShrineTimerUI();
+  }
+
+  function syncShrineTimeLeft(nowMs = Date.now()) {
+    if (Number.isFinite(shrine.deadline)) {
+      shrine.timeLeft = Math.max(0, Math.ceil((shrine.deadline - nowMs) / 1000));
+    }
+    return shrine.timeLeft;
   }
 
   function updateShrineTimerUI() {
@@ -506,6 +517,12 @@
   }
 
   function recordShrineAnswer(q, isCorrect, userDisplay) {
+    // Time ran out while the tab was hidden and the tick has not caught up yet: answers no longer count
+    if (shrine.active && syncShrineTimeLeft() <= 0) {
+      updateShrineTimerUI();
+      finishShrineExam(true);
+      return;
+    }
     Sound.playSFX(isCorrect ? 'correct' : 'wrong');
     shrine.results.push({ q, isCorrect, userDisplay });
 
